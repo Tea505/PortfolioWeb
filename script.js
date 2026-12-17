@@ -117,7 +117,10 @@
     sc = MOB ? 0.55 : 1,
     ft = 0,
     fc = 0,
-    lt = performance.now();
+    lt = performance.now(),
+    pext = null,
+    pg = null,
+    glOk = false;
   function glsize() {
     bhc.width = Math.floor(innerWidth * sc);
     bhc.height = Math.floor(innerHeight * sc);
@@ -129,10 +132,11 @@
         var o = gl.createShader(t);
         gl.shaderSource(o, src);
         gl.compileShader(o);
-        if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o);
         return o;
       }
-      var pg = gl.createProgram();
+      // compile on a background thread where supported, so the loader never freezes
+      pext = gl.getExtension("KHR_parallel_shader_compile");
+      pg = gl.createProgram();
       gl.attachShader(
         pg,
         sh(gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"),
@@ -200,27 +204,42 @@
         ),
       );
       gl.linkProgram(pg);
-      gl.useProgram(pg);
-      var bf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, bf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      var lc = gl.getAttribLocation(pg, "p");
-      gl.enableVertexAttribArray(lc);
-      gl.vertexAttribPointer(lc, 2, gl.FLOAT, false, 0, 0);
-      ["uRes", "uC", "uR", "uT", "uInc", "uYaw", "uExp", "uDist", "uWarp", "uFlare"].forEach(
-        function (n) {
-          U[n] = gl.getUniformLocation(pg, n);
-        },
-      );
     } catch (err) {
       console.error(err);
       gl = null;
     }
   }
+  function setup() {
+    if (!gl.getProgramParameter(pg, gl.LINK_STATUS)) throw gl.getProgramInfoLog(pg);
+    gl.useProgram(pg);
+    var bf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, bf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var lc = gl.getAttribLocation(pg, "p");
+    gl.enableVertexAttribArray(lc);
+    gl.vertexAttribPointer(lc, 2, gl.FLOAT, false, 0, 0);
+    ["uRes", "uC", "uR", "uT", "uInc", "uYaw", "uExp", "uDist", "uWarp", "uFlare"].forEach(
+      function (n) {
+        U[n] = gl.getUniformLocation(pg, n);
+      },
+    );
+    glOk = true;
+  }
+  function glReady() {
+    if (!gl || glOk) return true;
+    if (pext && !gl.getProgramParameter(pg, pext.COMPLETION_STATUS_KHR)) return false;
+    try {
+      setup();
+    } catch (err) {
+      console.error(err);
+      gl = null;
+    }
+    return true;
+  }
   glsize();
   addEventListener("resize", glsize);
   function render(cx, cy, R, p) {
-    if (!gl) return;
+    if (!glReady() || !gl) return;
     var nw = performance.now();
     ft += nw - lt;
     lt = nw;
@@ -254,7 +273,14 @@
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
+  var warmed = false;
   function frame() {
+    // the loader covers the screen: render one warm-up frame, then pause the ray marcher
+    if (document.documentElement.classList.contains("loading") && (warmed || !glReady())) {
+      lt = performance.now();
+      return requestAnimationFrame(frame);
+    }
+    warmed = true;
     var p = scrollY / Math.max(1, document.body.scrollHeight - H);
     sv += (scrollY - lastY - sv) * 0.1;
     lastY = scrollY;
@@ -378,12 +404,19 @@
     lab = document.querySelector("#depth b"),
     hs = document.querySelectorAll("h2");
   var names = ["Outer space", "Accretion disk", "Photon sphere", "Event horizon", "Singularity"];
+  var lastP = -1,
+    lastV = -1;
   function onscroll() {
-    var p = scrollY / Math.max(1, document.body.scrollHeight - innerHeight);
+    // nothing to update while the loader covers the page
+    if (document.documentElement.classList.contains("loading")) return;
+    var p = scrollY / Math.max(1, document.body.scrollHeight - innerHeight),
+      v = Math.round(Math.min(1.6, Math.abs(sv) / 22) * 100) / 100;
+    if (p === lastP && v === lastV) return;
+    lastP = p;
+    lastV = v;
     bar.style.height = p * 100 + "%";
     lab.style.top = p * 100 + "%";
     lab.textContent = names[Math.min(4, Math.floor(p * 4.99))];
-    var v = Math.min(1.6, Math.abs(sv) / 22);
     hs.forEach(function (h) {
       h.style.transform = reduce
         ? ""
@@ -461,9 +494,27 @@
   // skill orbits
   var rings = [
       { n: "Web", c: "#ff8a3d", r: 0.2, t: 22, l: ["HTML", "CSS", "JavaScript"] },
-      { n: "Languages", c: "#9b82ff", r: 0.335, t: 36, l: ["Java", "Python", "Kotlin", "C++", "C#"] },
-      { n: "Frameworks", c: "#ffd9a8", r: 0.47, t: 54, l: ["React", "Node.js", "Flutter", "Drupal"] },
-      { n: "Tools", c: "#82ff9b", r: 0.6, t: 72, l: ["IntelliJ IDEA", "Android Studio", "VS Code", "Visual Studio", "Git", "GitHub"] }
+      {
+        n: "Languages",
+        c: "#9b82ff",
+        r: 0.335,
+        t: 36,
+        l: ["Java", "Python", "Kotlin", "C++", "C#"],
+      },
+      {
+        n: "Frameworks",
+        c: "#ffd9a8",
+        r: 0.47,
+        t: 54,
+        l: ["React", "Node.js", "Flutter", "Drupal"],
+      },
+      {
+        n: "Tools",
+        c: "#82ff9b",
+        r: 0.6,
+        t: 72,
+        l: ["IntelliJ IDEA", "Android Studio", "VS Code", "Visual Studio", "Git", "GitHub"],
+      },
     ],
     o = document.getElementById("orbit");
   rings.forEach(function (g, idx) {
@@ -600,74 +651,213 @@
   });
 })();
 
-// loading screen
+// loading screen: a real 3D scene (perspective camera, Keplerian disk, gravitational lensing)
+// drawn with plain canvas 2D so it runs on old phones; quality adapts to the device.
 (function () {
   var L = document.getElementById("loader");
   if (!L) return;
   var cv = L.querySelector("canvas"),
-    x = cv.getContext("2d"),
+    x = cv.getContext("2d", { alpha: false }),
     nm = L.querySelector(".lo-name"),
     pct = L.querySelector(".lo-pct"),
     de = document.documentElement,
     reduce = matchMedia("(prefers-reduced-motion:reduce)").matches,
-    MIN = reduce ? 400 : 3400,
-    MAX = 7000,
-    dpr = Math.min(devicePixelRatio || 1, 2),
+    MOB = matchMedia("(pointer:coarse)").matches || innerWidth < 700,
+    LOW = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 2,
+    MIN = reduce ? 400 : 2200,
+    MAX = 4000,
+    OUT = reduce ? 1 : 1600,
+    q = Math.min(devicePixelRatio || 1, MOB ? (LOW ? 1 : 1.5) : 1.25),
     t0 = performance.now(),
     fl = !(document.fonts && document.fonts.ready),
-    wl = document.readyState === "complete",
     p = 0,
     w = 0,
     fin = false,
     fs = 0,
     last = t0,
     lastTxt = 0,
+    lastV = -1,
+    nextWave = t0 + 400,
+    mx = 0,
+    my = 0,
+    mxT = 0,
+    myT = 0,
     W,
     H,
+    nF = 0,
+    sumF = 0,
+    drops = 0,
     parts = [],
     stars = [],
-    bits = [],
+    waves = [],
+    comets = [],
     word = "Muhammad Tauha",
-    glyphs = "01#*+=<>/\\";
+    glyphs = "01#*+=<>/\\",
+    COLS = ["#c2410f", "#ff6a26", "#ff9a45", "#ffc47f", "#ffe2b8", "#fff6ea"],
+    // camera state
+    cX,
+    cY,
+    cZ,
+    fX,
+    fY,
+    fZ,
+    rX,
+    rZ,
+    uX,
+    uY,
+    uZ,
+    Dc,
+    F,
+    hx,
+    hy,
+    Rsh,
+    E2,
+    // projection outputs
+    oX,
+    oY,
+    oZ,
+    oK,
+    aX,
+    aY,
+    bX,
+    bY,
+    hasB;
   if (!fl)
     document.fonts.ready.then(function () {
       fl = true;
     });
-  if (!wl)
-    addEventListener("load", function () {
-      wl = true;
-    });
+
+  // pre-rendered glow sprite: no shadowBlur or per-frame gradients anywhere
+  var glow = document.createElement("canvas");
+  glow.width = glow.height = 64;
+  (function () {
+    var g = glow.getContext("2d"),
+      r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, "rgba(255,238,210,1)");
+    r.addColorStop(0.2, "rgba(255,165,75,.55)");
+    r.addColorStop(0.55, "rgba(255,95,25,.12)");
+    r.addColorStop(1, "rgba(255,80,20,0)");
+    g.fillStyle = r;
+    g.fillRect(0, 0, 64, 64);
+  })();
+  function blob(px, py, s, a) {
+    if (a <= 0.005) return;
+    x.globalAlpha = a > 1 ? 1 : a;
+    x.drawImage(glow, px - s, py - s, s * 2, s * 2);
+  }
+
   function size() {
     W = innerWidth;
     H = innerHeight;
-    cv.width = W * dpr;
-    cv.height = H * dpr;
-    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cv.width = Math.round(W * q);
+    cv.height = Math.round(H * q);
   }
   size();
   addEventListener("resize", size);
-  function rp(init) {
-    var m = Math.min(W, H) * 0.45;
+  L.addEventListener("pointermove", function (e) {
+    mxT = (e.clientX / W) * 2 - 1;
+    myT = (e.clientY / H) * 2 - 1;
+  });
+  // phones: tilt the device to look around (no permission prompt; silently ignored on iOS)
+  addEventListener("deviceorientation", function (e) {
+    if (e.gamma == null) return;
+    mxT = Math.max(-1, Math.min(1, e.gamma / 30));
+    myT = Math.max(-1, Math.min(1, (e.beta - 45) / 30));
+  });
+
+  // ---- scene ----
+  function np(init) {
+    var r = init ? 1.65 + Math.pow(Math.random(), 1.3) * 5.4 : 5.8 + Math.random() * 1.4;
     return {
       a: Math.random() * 6.283,
-      r: init ? 50 + Math.random() * m : m + Math.random() * 60,
-      s: 0.6 + Math.random() * 0.8,
-      z: Math.random() * 1.4 + 0.5,
-      h: Math.random(),
+      r: r,
+      y: (Math.random() - 0.5) * 0.05 * r,
+      s: 0.85 + Math.random() * 0.3,
     };
   }
-  var i,
-    N = innerWidth < 700 ? 260 : 520;
-  for (i = 0; i < N; i++) parts.push(rp(true));
-  for (i = 0; i < 150; i++)
-    stars.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * 1.5 + 0.3 });
-  for (i = 0; i < 3; i++) bits.push({ a: i * 2.1, k: 1.15 + i * 0.25, s: 1.1 - i * 0.22, t: [] });
+  function ns() {
+    var u = Math.random() * 2 - 1,
+      t = Math.random() * 6.283,
+      k = Math.sqrt(1 - u * u);
+    return {
+      x: k * Math.cos(t) * 90,
+      y: u * 90,
+      z: k * Math.sin(t) * 90,
+      b: 0.25 + Math.random() * 0.75,
+      px: -1,
+      py: -1,
+    };
+  }
+  function build() {
+    var NP = LOW ? 200 : MOB ? 300 : 520,
+      NS = LOW ? 140 : MOB ? 200 : 320,
+      i;
+    parts.length = 0;
+    stars.length = 0;
+    for (i = 0; i < NP; i++) parts.push(np(true));
+    for (i = 0; i < NS; i++) stars.push(ns());
+  }
+  build();
+  comets.push({ r: 3.4, a: 0, inc: 0.55, sp: 0.022, t: [] });
+  comets.push({ r: 4.6, a: 2.6, inc: -0.4, sp: 0.014, t: [] });
+
+  function camera(D, el, az) {
+    var ce = Math.cos(el);
+    Dc = D;
+    cX = D * ce * Math.sin(az);
+    cY = D * Math.sin(el);
+    cZ = -D * ce * Math.cos(az);
+    fX = -cX / D;
+    fY = -cY / D;
+    fZ = -cZ / D;
+    var n = Math.sqrt(fX * fX + fZ * fZ) || 1;
+    rX = -fZ / n;
+    rZ = fX / n;
+    uX = -rZ * fY;
+    uY = rZ * fX - rX * fZ;
+    uZ = rX * fY;
+  }
+  // project a world point; sets oX/oY (screen), oZ (depth), oK (how far behind the hole, 0..1)
+  function proj(px, py, pz) {
+    var vx = px - cX,
+      vy = py - cY,
+      vz = pz - cZ,
+      zc = vx * fX + vy * fY + vz * fZ;
+    if (zc < 0.25) return false;
+    var s = F / zc;
+    oX = hx + (vx * rX + vz * rZ) * s;
+    oY = hy - (vx * uX + vy * uY + vz * uZ) * s;
+    oZ = zc;
+    oK = (zc - Dc) * 0.5 + 0.5;
+    oK = oK < 0 ? 0 : oK > 1 ? 1 : oK;
+    return true;
+  }
+  // thin-lens gravitational lensing around the hole: primary image (aX,aY), secondary (bX,bY)
+  function lens(k) {
+    var dx = oX - hx,
+      dy = oY - hy,
+      d = Math.sqrt(dx * dx + dy * dy) + 0.001,
+      e = E2 * k,
+      t = Math.sqrt(d * d + 4 * e),
+      m = (d + t) / (2 * d);
+    aX = hx + dx * m;
+    aY = hy + dy * m;
+    hasB = k > 0.45 && d < Math.sqrt(E2) * 4;
+    if (hasB) {
+      m = (t - d) / (2 * d);
+      bX = hx - dx * m;
+      bY = hy - dy * m;
+    }
+  }
+
   function label(v) {
-    return v < 40
-      ? "Approaching the horizon"
-      : v < 80
-        ? "Crossing the event horizon"
-        : "Falling in";
+    return v < 30
+      ? "Approaching the singularity"
+      : v < 60
+        ? "Entering orbit"
+        : v < 90
+          ? "Bending spacetime"
+          : "Crossing the event horizon";
   }
   function startFinish(now) {
     fin = true;
@@ -677,165 +867,371 @@
     de.classList.add("ready");
     nm.textContent = word;
     pct.innerHTML = '<span class="lo-n">100</span><span class="lo-m">Welcome</span>';
+    waves.push({ t: now, big: true });
     document.dispatchEvent(new Event("portfolio:ready"));
   }
+
+  var back = [],
+    front = [],
+    sec = [];
+  for (var bi = 0; bi < 6; bi++) {
+    back.push(null);
+    front.push(null);
+    sec.push(null);
+  }
+  function strokeSet(set, a, lw) {
+    for (var k = 0; k < 6; k++) {
+      x.globalAlpha = a * (0.4 + k * 0.12);
+      x.strokeStyle = COLS[k];
+      x.lineWidth = lw * (0.75 + k * 0.18);
+      x.stroke(set[k]);
+    }
+  }
+  // a circle lying in the disk plane, projected and lensed
+  function planeRing(R, segs, path) {
+    var first = true;
+    for (var i = 0; i <= segs; i++) {
+      var an = (i / segs) * 6.283;
+      if (!proj(Math.cos(an) * R, 0, Math.sin(an) * R)) {
+        first = true;
+        continue;
+      }
+      lens(oK);
+      if (first) path.moveTo(aX, aY);
+      else path.lineTo(aX, aY);
+      first = false;
+    }
+  }
+
+  // a gas band of the disk, split into the half behind the hole (lensed over and under it)
+  // and the half in front of it
+  var BANDS = [
+    [1.75, "#fff3e0", 1.0, 2.2],
+    [2.2, "#ffd59c", 0.85, 3],
+    [2.9, "#ffae5c", 0.65, 4.2],
+    [3.8, "#ff8538", 0.45, 5.5],
+    [5.0, "#e0561c", 0.3, 7],
+  ];
+  function band(R, segs, pb, pf, ps) {
+    var lb = false,
+      lf = false,
+      ls = false;
+    for (var i = 0; i <= segs; i++) {
+      var an = (i / segs) * 6.283;
+      if (!proj(Math.cos(an) * R, 0, Math.sin(an) * R)) {
+        lb = lf = ls = false;
+        continue;
+      }
+      var bk = oK > 0.5;
+      lens(oK);
+      if (bk) {
+        if (lb) pb.lineTo(aX, aY);
+        else pb.moveTo(aX, aY);
+        lb = true;
+        lf = false;
+        if (hasB) {
+          if (ls) ps.lineTo(bX, bY);
+          else ps.moveTo(bX, bY);
+          ls = true;
+        } else ls = false;
+      } else {
+        if (lf) pf.lineTo(aX, aY);
+        else pf.moveTo(aX, aY);
+        lf = true;
+        lb = ls = false;
+      }
+    }
+  }
   function draw(now, dt) {
-    var cx = W / 2,
-      cy = H * 0.44,
-      m = Math.min(W, H),
+    var m = Math.min(W, H),
       pe = p * p * (3 - 2 * p),
-      R = m * 0.09 * (0.3 + 0.7 * pe),
-      rr = m * 0.2,
-      tilt = 0.32,
+      dive = w * w,
+      tt = (now - t0) * 0.001,
+      D = (34 - 18 * pe) * (1 - dive) + 1.35 * dive,
+      el = (1.0 - 0.74 * pe) * (1 - w) + 0.06 * w + my * 0.12,
+      az = tt * 0.12 + mx * 0.35,
       j,
-      q;
+      o,
+      k;
+    F = m * (MOB ? 1.05 : 0.95);
+    hx = W / 2;
+    hy = H * 0.44;
+    camera(D, el, az);
+    Rsh = F / D;
+    E2 = Rsh * Rsh * 1.2;
+
+    x.setTransform(q, 0, 0, q, 0, 0);
     x.globalCompositeOperation = "source-over";
+    x.globalAlpha = 1;
     x.fillStyle = "#000";
     x.fillRect(0, 0, W, H);
     x.globalCompositeOperation = "lighter";
+    blob(hx, hy, m * 0.75, 0.06 + 0.12 * pe);
+
+    // 3D starfield, lensed; streaks from last frame's position while diving
+    var stP = new Path2D(),
+      stS = new Path2D();
     for (j = 0; j < stars.length; j++) {
-      q = stars[j];
-      var dx = q.x - cx,
-        dy = q.y - cy,
-        d = Math.hypot(dx, dy) + 1,
-        v = (0.12 + w * 60 + p * 0.4) * q.z;
-      q.x += (dx / d) * v * dt;
-      q.y += (dy / d) * v * dt;
-      if (q.x < -30 || q.x > W + 30 || q.y < -30 || q.y > H + 30 || d < 30) {
-        var ang = Math.random() * 6.283,
-          rad = 40 + Math.random() * m * 0.5;
-        q.x = cx + Math.cos(ang) * rad;
-        q.y = cy + Math.sin(ang) * rad;
+      o = stars[j];
+      if (!proj(o.x, o.y, o.z)) {
+        o.px = -1;
+        continue;
       }
-      var ln = Math.min(160, v * 2.5 + 1);
-      x.strokeStyle = "rgba(220,225,255," + (0.25 + q.z * 0.3) + ")";
-      x.lineWidth = q.z * 0.8;
-      x.beginPath();
-      x.moveTo(q.x, q.y);
-      x.lineTo(q.x - (dx / d) * ln, q.y - (dy / d) * ln);
-      x.stroke();
+      lens(1);
+      var sz = o.b * (MOB ? 1.6 : 1.4);
+      if (w > 0.03 && o.px >= 0) {
+        stS.moveTo(o.px, o.py);
+        stS.lineTo(aX, aY);
+      } else if (o.b > 0.55) stP.rect(aX, aY, sz, sz);
+      else stS.rect(aX, aY, sz * 0.8, sz * 0.8);
+      o.px = aX;
+      o.py = aY;
     }
-    function disk(front) {
-      for (var k = 0; k < parts.length; k++) {
-        var o = parts[k];
-        o.a += ((o.s * 2.2) / Math.sqrt(o.r)) * 0.55 * dt * (1 + w * 2);
-        o.r += (-(0.12 + p * 0.3) * o.s + w * o.r * 0.05) * dt;
-        if (o.r < R * 1.1) {
-          parts[k] = o = rp(false);
-        }
-        var sn = Math.sin(o.a);
-        if (sn > 0 !== front) continue;
-        var px = cx + Math.cos(o.a) * o.r,
-          py = cy + sn * o.r * tilt,
-          heat = Math.max(0, 1 - (o.r - R) / (m * 0.4));
-        if (!front) py -= Math.max(0, 1 - o.r / (R * 4)) * R * 0.9 * Math.abs(sn);
-        x.fillStyle =
-          "hsla(" +
-          (18 + heat * 32 + o.h * 8) +
-          ",100%," +
-          (48 + heat * 38) +
-          "%," +
-          Math.min(1, (0.2 + heat * 0.7) * (0.35 + 0.65 * p) * (front ? 1.2 : 0.7)) +
-          ")";
-        x.fillRect(px, py, o.z * 1.4, o.z * 1.4);
+    x.fillStyle = x.strokeStyle = "#dfe6ff";
+    x.lineWidth = 1;
+    x.globalAlpha = 0.9;
+    x.fill(stP);
+    x.globalAlpha = 0.5;
+    if (w > 0.03) x.stroke(stS);
+    else x.fill(stS);
+
+    // accretion disk particles: Keplerian orbits in 3D, Doppler-beamed, lensed when behind the hole
+    for (k = 0; k < 6; k++) {
+      back[k] = new Path2D();
+      front[k] = new Path2D();
+      sec[k] = new Path2D();
+    }
+    var spin = 1 + w * 3,
+      fall = 0.004 + 0.012 * p + dive * 0.12;
+    for (j = 0; j < parts.length; j++) {
+      o = parts[j];
+      var om = 0.05 * o.s * Math.pow(2 / o.r, 1.5);
+      o.a += om * dt * spin;
+      o.r -= fall * o.s * dt * (1 + 2 / o.r);
+      if (o.r < 1.55) parts[j] = o = np(false);
+      var ca = Math.cos(o.a),
+        sa = Math.sin(o.a);
+      if (!proj(ca * o.r, o.y, sa * o.r)) continue;
+      var kk = oK,
+        g = sa * fX - ca * fZ,
+        heat = 1 - (o.r - 1.6) / 5.4,
+        b = (heat * 4.2 + g * 1.4 + 0.5) | 0;
+      b = b < 0 ? 0 : b > 5 ? 5 : b;
+      lens(kk);
+      var x1 = aX,
+        y1 = aY,
+        sb = hasB,
+        s1 = bX,
+        t1 = bY,
+        ta = o.a - om * (5 + 14 * w) * spin;
+      if (!proj(Math.cos(ta) * o.r, o.y, Math.sin(ta) * o.r)) continue;
+      lens(kk);
+      var set = kk > 0.5 ? back : front;
+      set[b].moveTo(x1, y1);
+      set[b].lineTo(aX, aY);
+      if (sb && hasB) {
+        sec[b].moveTo(s1, t1);
+        sec[b].lineTo(bX, bY);
       }
     }
-    disk(false);
+    var da = (0.3 + 0.7 * pe) * (1 - Math.max(0, w - 0.6) * 2.5),
+      lw = Math.max(0.7, Math.min(3.2, Rsh * 0.05));
+    var bandB = [],
+      bandF = [],
+      bandS = [],
+      bs = MOB ? 48 : 72;
+    for (k = 0; k < BANDS.length; k++) {
+      bandB.push(new Path2D());
+      bandF.push(new Path2D());
+      bandS.push(new Path2D());
+      band(BANDS[k][0], bs, bandB[k], bandF[k], bandS[k]);
+    }
+    function strokeBands(set, a, wm) {
+      for (var k2 = BANDS.length - 1; k2 >= 0; k2--) {
+        x.globalAlpha = a * BANDS[k2][2];
+        x.strokeStyle = BANDS[k2][1];
+        x.lineWidth = Math.max(1, Rsh * 0.06 * BANDS[k2][3] * wm);
+        x.stroke(set[k2]);
+      }
+    }
+    x.lineCap = "round";
+    x.lineJoin = "round";
+    strokeBands(bandB, da * 0.22, 1);
+    strokeBands(bandS, da * 0.3, 0.45);
+    strokeSet(back, da * 0.9, lw);
+    strokeSet(sec, da * 0.6, lw * 0.7);
+
+    // gravitational ripples and the final shockwave, travelling through the disk plane
+    for (j = waves.length - 1; j >= 0; j--) {
+      var wv = waves[j],
+        age = (now - wv.t) / (wv.big ? 1200 : 1800);
+      if (age >= 1) {
+        waves.splice(j, 1);
+        continue;
+      }
+      var wp = new Path2D();
+      planeRing(1.8 + (1 - Math.pow(1 - age, 3)) * (wv.big ? 40 : 9), 56, wp);
+      x.globalAlpha = (1 - age) * (wv.big ? 0.9 : 0.3 * pe);
+      x.strokeStyle = "#ffc98f";
+      x.lineWidth = wv.big ? 2 + (1 - age) * 7 : 1 + (1 - age);
+      x.stroke(wp);
+    }
+
+    // shadow, glow and photon ring
+    blob(hx, hy, Rsh * 3.6, (0.35 + 0.5 * pe) * (1 - dive));
     x.globalCompositeOperation = "source-over";
-    var g = x.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 2.8);
-    g.addColorStop(0, "rgba(255,150,60," + 0.55 * (0.3 + 0.7 * pe) + ")");
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    x.fillStyle = g;
-    x.beginPath();
-    x.arc(cx, cy, R * 2.8, 0, 6.283);
-    x.fill();
+    x.globalAlpha = 1;
     x.fillStyle = "#000";
     x.beginPath();
-    x.arc(cx, cy, R, 0, 6.283);
+    x.arc(hx, hy, Rsh, 0, 6.283);
     x.fill();
-    x.strokeStyle = "rgba(255,214,160," + (0.3 + 0.7 * pe) + ")";
-    x.lineWidth = 2;
-    x.shadowColor = "#ff8a3d";
-    x.shadowBlur = 22;
-    x.beginPath();
-    x.arc(cx, cy, R * 1.03, 0, 6.283);
-    x.stroke();
     x.globalCompositeOperation = "lighter";
-    disk(true);
-    // comets with trails
-    for (j = 0; j < bits.length; j++) {
-      var b = bits[j];
-      b.a += 0.025 * b.s * dt * (1 + w * 3);
-      var bx = cx + Math.cos(b.a) * rr * b.k * 1.1,
-        by = cy + Math.sin(b.a) * rr * b.k * 0.5;
-      b.t.push([bx, by]);
-      if (b.t.length > 26) b.t.shift();
-      for (var t = 1; t < b.t.length; t++) {
-        x.strokeStyle = "rgba(255," + (170 + t * 3) + ",110," + (t / b.t.length) * 0.8 + ")";
-        x.lineWidth = (t / b.t.length) * 3;
-        x.beginPath();
-        x.moveTo(b.t[t - 1][0], b.t[t - 1][1]);
-        x.lineTo(b.t[t][0], b.t[t][1]);
-        x.stroke();
+    x.globalAlpha = (0.35 + 0.65 * pe) * (1 - dive);
+    x.strokeStyle = "#fff1dc";
+    x.lineWidth = Math.max(1, Rsh * 0.025);
+    x.beginPath();
+    x.arc(hx, hy, Rsh * 1.04, 0, 6.283);
+    x.stroke();
+    strokeBands(bandF, da * 0.22, 1);
+    strokeSet(front, da, lw);
+
+    // comets on inclined 3D orbits with trails that bend around the hole
+    for (j = 0; j < comets.length; j++) {
+      var c = comets[j],
+        si = Math.sin(c.inc),
+        co = Math.cos(c.inc);
+      c.a += c.sp * dt * spin;
+      var cx3 = Math.cos(c.a) * c.r,
+        cz3 = Math.sin(c.a) * c.r;
+      c.t.push([cx3, cz3 * si, cz3 * co]);
+      if (c.t.length > 22) c.t.shift();
+      var tp = new Path2D(),
+        f2 = true;
+      for (k = 0; k < c.t.length; k++) {
+        if (!proj(c.t[k][0], c.t[k][1], c.t[k][2])) continue;
+        lens(oK);
+        if (f2) tp.moveTo(aX, aY);
+        else tp.lineTo(aX, aY);
+        f2 = false;
       }
-      x.fillStyle = "#fff";
-      x.shadowBlur = 16;
-      x.beginPath();
-      x.arc(bx, by, 2.4, 0, 6.283);
-      x.fill();
+      x.globalAlpha = 0.55 * pe * (1 - dive);
+      x.strokeStyle = "#ffd29a";
+      x.lineWidth = 1.5;
+      x.stroke(tp);
+      if (!f2) blob(aX, aY, 10 + Rsh * 0.12, 0.9 * pe * (1 - dive));
     }
-    // progress ring
-    x.shadowBlur = 0;
-    x.strokeStyle = "rgba(255,255,255,0.1)";
-    x.lineWidth = 1;
-    x.beginPath();
-    x.arc(cx, cy, rr, 0, 6.283);
-    x.stroke();
-    x.strokeStyle = "#ffb26b";
-    x.lineWidth = 3;
-    x.lineCap = "round";
-    x.shadowColor = "#ff8a3d";
-    x.shadowBlur = 16;
-    x.beginPath();
-    x.arc(cx, cy, rr, -1.5708, -1.5708 + 6.283 * p);
-    x.stroke();
-    x.shadowBlur = 0;
-    // flash on dive
-    if (w > 0) {
-      var f = x.createRadialGradient(cx, cy, 0, cx, cy, R * 7);
-      f.addColorStop(0, "rgba(255,225,180," + Math.sin(Math.min(1, w * 1.4) * 3.1416) * 0.5 + ")");
-      f.addColorStop(1, "rgba(0,0,0,0)");
-      x.fillStyle = f;
-      x.fillRect(0, 0, W, H);
+
+    // progress: a ring of ticks lying in the disk plane, lit as loading advances
+    var hud = Math.max(0, 1 - w * 2.5);
+    if (hud > 0) {
+      var lit = new Path2D(),
+        dim = new Path2D(),
+        N = 72,
+        rot = tt * 0.08,
+        head = -1;
+      for (k = 0; k < N; k++) {
+        var an = rot + (k / N) * 6.283,
+          r2 = k % 6 === 0 ? 9.7 : 9.35,
+          on = k / N < p,
+          pa = on ? lit : dim;
+        if (!proj(Math.cos(an) * 9, 0, Math.sin(an) * 9)) continue;
+        lens(oK);
+        var ax0 = aX,
+          ay0 = aY;
+        if (!proj(Math.cos(an) * r2, 0, Math.sin(an) * r2)) continue;
+        lens(oK);
+        pa.moveTo(ax0, ay0);
+        pa.lineTo(aX, aY);
+        if (on) head = k;
+      }
+      x.lineCap = "butt";
+      x.lineWidth = MOB ? 1.6 : 1.4;
+      x.globalAlpha = 0.18 * hud;
+      x.strokeStyle = "#ffffff";
+      x.stroke(dim);
+      x.globalAlpha = 0.95 * hud;
+      x.strokeStyle = "#ffb26b";
+      x.stroke(lit);
+      if (head >= 0) {
+        var ha = rot + (head / N) * 6.283;
+        if (proj(Math.cos(ha) * 9.5, 0, Math.sin(ha) * 9.5)) {
+          lens(oK);
+          blob(aX, aY, 16, 0.9 * hud);
+        }
+      }
+      var orb = new Path2D();
+      planeRing(11, 64, orb);
+      x.globalAlpha = 0.12 * hud;
+      x.strokeStyle = "#ffd9a8";
+      x.lineWidth = 1;
+      x.stroke(orb);
     }
+
+    // white-hot flash as we cross the horizon
+    if (w > 0) blob(hx, hy, m * 0.6 + Rsh, Math.sin(Math.min(1, w * 1.2) * 3.1416) * 0.85);
+    x.globalAlpha = 1;
   }
+
   function frame(now) {
-    var dt = Math.min(2.5, (now - last) / 16.7);
+    var gap = now - last,
+      dt = Math.min(2.5, gap / 16.7);
+    // if the browser stalls (e.g. compiling shaders), resume where we were instead of skipping
+    if (gap > 250 && !fin) t0 += gap - 16;
     last = now;
+    // adaptive quality: if this device is slow, lower the resolution and particle count
+    if (gap < 250 && drops < 2 && !fin) {
+      nF++;
+      sumF += gap;
+      if (nF === 24) {
+        if (sumF / nF > 21) {
+          q = Math.max(0.55, q * 0.7);
+          size();
+          parts.length = Math.round(parts.length * 0.65);
+          stars.length = Math.round(stars.length * 0.7);
+          drops++;
+        }
+        nF = 0;
+        sumF = 0;
+      }
+    }
+    mx += (mxT - mx) * 0.04 * dt;
+    my += (myT - my) * 0.04 * dt;
     if (!fin) {
       var el = now - t0,
         tgt = Math.min(el / MIN, 1);
-      if (!(fl && wl) && el < MAX) tgt = Math.min(tgt, 0.92);
-      p += (tgt - p) * 0.1 * dt;
+      tgt = 0.5 - 0.5 * Math.cos(tgt * Math.PI);
+      if (!fl && el < MAX) tgt = Math.min(tgt, 0.9);
+      p += (tgt - p) * Math.min(1, 0.2 * dt);
+      if (now > nextWave) {
+        waves.push({ t: now });
+        nextWave = now + 1100 - p * 450;
+      }
       var v = Math.round(p * 100);
-      if (now - lastTxt > 60) {
+      if (now - lastTxt > 80) {
         lastTxt = now;
-        var k = Math.floor(p * word.length * 1.15),
+        var kk2 = Math.floor(p * word.length * 1.15),
           s = "";
         for (var c = 0; c < word.length; c++)
-          s += c < k || word[c] === " " ? word[c] : glyphs[(Math.random() * glyphs.length) | 0];
+          s += c < kk2 || word[c] === " " ? word[c] : glyphs[(Math.random() * glyphs.length) | 0];
         nm.textContent = s;
       }
-      pct.innerHTML =
-        '<span class="lo-n">' + v + '</span><span class="lo-m">' + label(v) + "</span>";
-      if (p > 0.995 && tgt >= 1) startFinish(now);
+      if (v !== lastV) {
+        lastV = v;
+        pct.innerHTML =
+          '<span class="lo-n">' + v + '</span><span class="lo-m">' + label(v) + "</span>";
+      }
+      if (p > 0.985 && tgt >= 1) startFinish(now);
     } else {
-      var kk = Math.min(1, (now - fs) / (reduce ? 1 : 1400));
-      w = kk * kk;
-      var r = kk * kk * kk * (Math.hypot(W, H) / 2 + 20),
-        mk = "radial-gradient(circle at 50% 44%, transparent " + r + "px, #000 " + (r + 2) + "px)";
+      var kk = Math.min(1, (now - fs) / OUT),
+        ke = kk < 0.5 ? 4 * kk * kk * kk : 1 - Math.pow(-2 * kk + 2, 3) / 2;
+      w = ke;
+      var rv = Math.max(0, ke - 0.25) / 0.75,
+        r = Math.pow(rv, 1.4) * (Math.hypot(W, H) / 2 + 60),
+        mk =
+          "radial-gradient(circle at 50% 44%, transparent " + r + "px, #000 " + (r + 40) + "px)";
       L.style.webkitMaskImage = mk;
       L.style.maskImage = mk;
+      L.style.opacity = kk > 0.85 ? 1 - (kk - 0.85) / 0.15 : 1;
       if (kk >= 1) return L.remove();
     }
     draw(now, dt);
@@ -844,5 +1240,5 @@
   requestAnimationFrame(frame);
   setTimeout(function () {
     if (!fin) startFinish(performance.now());
-  }, MAX + 1500);
+  }, MAX + 2000);
 })();
