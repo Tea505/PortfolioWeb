@@ -213,6 +213,34 @@ p {
   position: relative;
   font-size: 15px;
 }
+.card.feature {
+  margin-bottom: 22px;
+  padding: 36px 32px;
+  border-color: #ff8a3d80;
+  background:
+    radial-gradient(520px circle at 100% 0%, #ff8a3d26, transparent 65%),
+    radial-gradient(420px circle at 0% 100%, #7a5cff22, transparent 65%), #07050dcc;
+  box-shadow: 0 0 60px #ff8a3d26;
+}
+.card.feature h3 {
+  font-size: 30px;
+}
+.card.feature p {
+  max-width: 60ch;
+  font-size: 16px;
+}
+.card .badge {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 3px 12px;
+  border-radius: 99px;
+  border: 1px solid #ff8a3d80;
+  color: var(--plasma);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
 .tags {
   position: relative;
   display: flex;
@@ -739,4 +767,19 @@ html.ready main > section:first-child > :nth-child(3) {
   color: var(--ash);
   font-size: 13px;
   letter-spacing: 0.14em;
+}
+.job .kind {
+  position: relative;
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 2px 12px;
+  border: 1px solid #ff8a3d66;
+  border-radius: 99px;
+  background: #ff8a3d1a;
+  color: var(--ember);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.job .org:has(+ .kind) {
+  margin-bottom: 8px;
 }
