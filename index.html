@@ -77,48 +77,42 @@
       </nav>
     </header>
     <main id="top">
-      <section>
+      <section id="about" class="intro">
         <h1 id="name">
           Muhammad
           <br />
           Tauha
         </h1>
         <p class="lead">
-          Student, developer and robotics enthusiast based in New York City.
-          <span class="hm">
-            Move your cursor to bend the light, click to feed it a star, drag to change the viewing
-            angle.
-          </span>
+          Student, developer and robotics enthusiast based in New York City. I build things that
+          pull people in.
+        </p>
+        <p>
+          I study at Borough of Manhattan Community College, graduating in Spring 2027. I love
+          robotics, writing clean, reusable code, and projects that challenge my skills, from
+          competition robots to websites to IT support.
         </p>
         <div class="btns">
           <a class="btn" href="#work">See my work</a>
           <a class="btn" href="#contact">Get in touch</a>
         </div>
-      </section>
-      <section id="about">
-        <h2>I build things that pull people in.</h2>
-        <p>
-          I'm a student at Borough of Manhattan Community College, graduating in Spring 2027, and I
-          love robotics and writing clean, reusable code.
-        </p>
-        <p>
-          I enjoy projects that challenge my skills and let me learn new technologies, from
-          competition robots to websites to IT support.
-        </p>
         <div class="stats">
           <div>
-            <strong data-n="1156">0</strong>
+            <strong class="plus" data-n="30">30</strong>
             workstations configured
           </div>
           <div>
-            <strong data-n="16">0</strong>
+            <strong data-n="16">16</strong>
             robotics projects
           </div>
           <div>
-            <strong data-n="3">0</strong>
+            <strong class="plus" data-n="2">2</strong>
             years in IT
           </div>
         </div>
+        <p class="hint">
+          Move your cursor to bend the light, click to feed it a star, drag to change the view.
+        </p>
       </section>
       <section id="experience">
         <h2>Where I've worked</h2>
@@ -180,6 +174,7 @@
               <span>Git</span>
               <span>C++</span>
             </div>
+            <a class="more" href="astra.html">View more &rarr;</a>
           </div>
           <div class="feat-media">
             <video
@@ -193,7 +188,132 @@
             ></video>
           </div>
         </article>
-        <div class="grid">
+        <article class="card feature">
+          <div class="feat-text">
+            <span class="badge">Open source</span>
+            <h3>Vista Landscapes</h3>
+            <p>
+              A procedural terrain and biome generator for Godot 4.7, built as an editor addon. One
+              seed drives the whole pipeline: heightmap, erosion, rivers, ground layers and
+              vegetation.
+            </p>
+            <ul>
+              <li>
+                <strong>C++ core:</strong>
+                a GDExtension runs erosion 20x faster than GDScript and distance fields 45x faster,
+                with bit-identical output and a GDScript fallback.
+              </li>
+              <li>
+                <strong>GPU erosion:</strong>
+                a compute shader makes 2 km and 4 km maps practical.
+              </li>
+              <li>
+                <strong>Rendering:</strong>
+                culled grass patches, tree LODs down to billboards, and dynamic resolution with FSR
+                2.
+              </li>
+              <li>
+                <strong>CI:</strong>
+                GitHub Actions builds the native library for Windows, Linux and macOS.
+              </li>
+            </ul>
+            <div class="tags">
+              <span>Godot</span>
+              <span>GDScript</span>
+              <span>C++</span>
+              <span>GDShader</span>
+              <span>GLSL</span>
+            </div>
+            <a
+              class="more"
+              href="https://github.com/Tea505/vista-landscapes"
+              target="_blank"
+              rel="noopener"
+            >
+              View on GitHub
+            </a>
+          </div>
+          <div class="feat-media wall">
+            <figure>
+              <img
+                src="media/vista/verdant_spires.jpg"
+                alt="Verdant spires, made with Vista Landscapes"
+                width="1280"
+                height="720"
+                loading="lazy"
+              />
+              <figcaption>Verdant spires</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="media/vista/tropical.jpg"
+                alt="Tropical island, made with Vista Landscapes"
+                width="400"
+                height="250"
+                loading="lazy"
+              />
+              <figcaption>Tropical island</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="media/vista/desert_mesa.jpg"
+                alt="Desert mesa, made with Vista Landscapes"
+                width="400"
+                height="250"
+                loading="lazy"
+              />
+              <figcaption>Desert mesa</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="media/vista/emberwood.jpg"
+                alt="Emberwood, a maple forest in autumn, made with Vista Landscapes"
+                width="400"
+                height="250"
+                loading="lazy"
+              />
+              <figcaption>Emberwood maples</figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="card feature plain">
+          <div class="feat-text">
+            <h3>FTC-8088 Into The Deep</h3>
+            <p>
+              Official code for Team 8088 Cephalopods' robot for Into The Deep in FIRST Tech
+              Challenge. The video demonstrates a fully custom autonomous path, built with vector
+              math, PID loops and motion profiling to maneuver the field accurately.
+            </p>
+            <div class="tags">
+              <span>FTC</span>
+              <span>Robotics</span>
+              <span>Java</span>
+              <span>Gradle</span>
+              <span>Android Studio</span>
+            </div>
+            <a
+              class="more"
+              href="https://github.com/Tea505/FTC-8088-IntoTheDeep"
+              target="_blank"
+              rel="noopener"
+            >
+              View on GitHub
+            </a>
+          </div>
+          <div class="feat-media clip">
+            <video
+              src="media/ftc-8088.mp4"
+              poster="media/ftc-8088.jpg"
+              controls
+              muted
+              loop
+              playsinline
+              preload="none"
+              aria-label="Team 8088's robot raising its lift, hooking a piece onto the high bar and driving off"
+            ></video>
+          </div>
+        </article>
+        <div class="grid two">
           <article class="card">
             <h3>TeaLib</h3>
             <p>
@@ -203,6 +323,9 @@
             <div class="tags">
               <span>FTC</span>
               <span>Library</span>
+              <span>Java</span>
+              <span>Kotlin</span>
+              <span>Gradle</span>
             </div>
             <a class="more" href="https://github.com/Tea505/TeaLib" target="_blank" rel="noopener">
               View on GitHub
@@ -237,6 +360,9 @@
             <div class="tags">
               <span>FTC</span>
               <span>Robotics</span>
+              <span>Java</span>
+              <span>Gradle</span>
+              <span>Android Studio</span>
             </div>
             <a
               class="more"
@@ -248,30 +374,11 @@
             </a>
           </article>
           <article class="card">
-            <h3>FTC-8088 Into The Deep</h3>
-            <p>
-              Official code for Team 8088 Cephalopods' robot for Into The Deep in FIRST Tech
-              Challenge.
-            </p>
-            <div class="tags">
-              <span>FTC</span>
-              <span>Robotics</span>
-            </div>
-            <a
-              class="more"
-              href="https://github.com/Tea505/FTC-8088-IntoTheDeep"
-              target="_blank"
-              rel="noopener"
-            >
-              View on GitHub
-            </a>
-          </article>
-          <article class="card">
             <h3>Project Access for All</h3>
             <p>
               An open-source national platform making arts and culture accessible to all, with a
-              community calendar of accessible events, an organization directory and news. I
-              had the chance to develop parts of this website during my internship at Art Beyond Sight.
+              community calendar of accessible events, an organization directory and news. I had the
+              chance to develop parts of this website during my internship at Art Beyond Sight.
             </p>
             <div class="tags">
               <span>Drupal</span>
@@ -464,11 +571,10 @@
               </ul>
               <div class="tags">
                 <span>Electric Eagles (FTC 23983)</span>
-                
               </div>
             </article>
           </div>
-          
+
           <div class="job">
             <article class="card">
               <div class="when">September 2024 to present</div>
@@ -496,7 +602,6 @@
               </div>
             </article>
           </div>
-          
         </div>
         <h3 class="sub">How I teach Java and Android</h3>
         <p>

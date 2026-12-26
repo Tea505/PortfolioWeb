@@ -121,7 +121,9 @@
     pext = null,
     pg = null,
     glOk = false;
+  var introY = 0;
   function glsize() {
+    introY = document.getElementById("name").offsetTop;
     bhc.width = Math.floor(innerWidth * sc);
     bhc.height = Math.floor(innerHeight * sc);
     if (gl) gl.viewport(0, 0, bhc.width, bhc.height);
@@ -147,7 +149,7 @@
           gl.FRAGMENT_SHADER,
           `
       precision highp float;
-      uniform vec2 uRes,uC;uniform float uR,uT,uInc,uYaw,uExp,uDist,uWarp,uFlare;
+      uniform vec4 uShade;uniform vec2 uRes,uC;uniform float uR,uT,uInc,uYaw,uExp,uDist,uWarp,uFlare;
       float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
       float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
@@ -198,7 +200,13 @@
             }
           }
         if(!hit)col+=tr*(stars(normalize(vel))*2.+vec3(1.,.78,.5)*min(pg,3.)*.8);
+        // the side the opening text sits on glows low and warm, then brightens gradually toward the hole
+        float k=clamp((mix(gl_FragCoord.x/uRes.x,1.-gl_FragCoord.y/uRes.y,uShade.x)-uShade.y)/(uShade.z-uShade.y),0.,1.);
+        k=(1.-k*k*k*(k*(k*6.-15.)+10.))*uShade.w;
+        col*=exp(-k*vec3(2.8,3.5,4.5));
         col*=uExp*1.3;col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);col=pow(clamp(col,0.,1.),vec3(.95));
+        // a grain too fine to see, so dark gradients don't show steps
+        col+=(h1(gl_FragCoord.xy+fract(uT))-.5)/200.;
       gl_FragColor=vec4(col,1.);
     }`,
         ),
@@ -218,11 +226,21 @@
     var lc = gl.getAttribLocation(pg, "p");
     gl.enableVertexAttribArray(lc);
     gl.vertexAttribPointer(lc, 2, gl.FLOAT, false, 0, 0);
-    ["uRes", "uC", "uR", "uT", "uInc", "uYaw", "uExp", "uDist", "uWarp", "uFlare"].forEach(
-      function (n) {
-        U[n] = gl.getUniformLocation(pg, n);
-      },
-    );
+    [
+      "uRes",
+      "uC",
+      "uR",
+      "uT",
+      "uInc",
+      "uYaw",
+      "uExp",
+      "uDist",
+      "uWarp",
+      "uFlare",
+      "uShade",
+    ].forEach(function (n) {
+      U[n] = gl.getUniformLocation(pg, n);
+    });
     glOk = true;
   }
   function glReady() {
@@ -266,9 +284,14 @@
     gl.uniform1f(U.uDist, (14 - p * 3.5) * (1 - 0.45 * warp));
     gl.uniform1f(U.uWarp, warp);
     gl.uniform1f(U.uFlare, flare);
+    // shade behind the opening text: from the left on wide screens, from the name down on phones
+    var on = Math.max(0, 1 - scrollY / H);
+    on = on * on * (3 - 2 * on);
+    if (W < 700) gl.uniform4f(U.uShade, 1, introY / H + 0.18, introY / H - 0.24, on);
+    else gl.uniform4f(U.uShade, 0, W < 1100 ? 0.36 : 0.24, W < 1100 ? 1.06 : 0.96, on);
     gl.uniform1f(
       U.uExp,
-      (1.1 - Math.min(0.5, (scrollY / H) * 0.35)) * (W < 700 ? 0.7 : 1) * (1 + warp * 0.3),
+      (1.1 - Math.min(0.5, (scrollY / H) * 0.6)) * (W < 700 ? 0.7 : 1) * (1 + warp * 0.3),
     );
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -290,7 +313,8 @@
       dI *= 0.993;
     }
     var tcx = W * (W < 700 ? 0.5 : 0.7) + tx * -40,
-      tcy = H * 0.5 + ty * -30;
+      // on phones the hole sits above the opening text, then drifts to the middle as you scroll
+      tcy = H * (0.5 - (W < 700 ? 0.24 * Math.max(0, 1 - scrollY / H) : 0)) + ty * -30;
     cx += (tcx - cx) * 0.08;
     cy += (tcy - cy) * 0.08;
     var R = Math.min(W, H) * 0.1,
@@ -459,6 +483,26 @@
   }
   if (document.getElementById("loader")) document.addEventListener("portfolio:ready", startDecode);
   else startDecode();
+  // project clips play by themselves while they're on screen
+  (function () {
+    var net = navigator.connection || {};
+    if (reduce || net.saveData || !("IntersectionObserver" in window)) return;
+    var watcher = new IntersectionObserver(
+      function (es) {
+        es.forEach(function (e) {
+          var v = e.target;
+          if (!e.isIntersecting) return v.pause();
+          v.muted = true;
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {});
+        });
+      },
+      { threshold: 0.5 },
+    );
+    document.querySelectorAll(".clip video").forEach(function (v) {
+      watcher.observe(v);
+    });
+  })();
   // card tilt and light
   document.querySelectorAll(".card").forEach(function (el) {
     el.addEventListener("pointermove", function (e) {
@@ -624,18 +668,25 @@
       if (!e.isIntersecting) return;
       var n = e.target,
         t = +n.dataset.n,
-        i = 0;
+        t0 = Date.now();
       io.unobserve(n);
+      // timed, so a slow device still lands on the right number within a second
       var iv = setInterval(function () {
-        i++;
-        n.textContent = Math.round((t * i) / 30);
-        if (i >= 30) clearInterval(iv);
+        var k = Math.min(1, (Date.now() - t0) / 900);
+        n.textContent = Math.round(t * k);
+        if (k === 1) clearInterval(iv);
       }, 30);
     });
   });
-  document.querySelectorAll("[data-n]").forEach(function (n) {
-    io.observe(n);
-  });
+  // they're on the first screen, so they wait for the loader to clear before counting
+  function count() {
+    document.querySelectorAll("[data-n]").forEach(function (n) {
+      io.observe(n);
+    });
+  }
+  if (document.documentElement.classList.contains("loading"))
+    document.addEventListener("portfolio:ready", count);
+  else count();
   // mobile menu
   var mb = document.getElementById("menu"),
     nv = document.getElementById("nav");
@@ -957,7 +1008,7 @@
     hx = W / 2;
     hy = H * 0.44;
     camera(D, el, az);
-    Rsh = F / D;
+    Rsh = Math.max(0, F / D);
     E2 = Rsh * Rsh * 1.2;
 
     x.setTransform(q, 0, 0, q, 0, 0);
@@ -1227,8 +1278,7 @@
       w = ke;
       var rv = Math.max(0, ke - 0.25) / 0.75,
         r = Math.pow(rv, 1.4) * (Math.hypot(W, H) / 2 + 60),
-        mk =
-          "radial-gradient(circle at 50% 44%, transparent " + r + "px, #000 " + (r + 40) + "px)";
+        mk = "radial-gradient(circle at 50% 44%, transparent " + r + "px, #000 " + (r + 40) + "px)";
       L.style.webkitMaskImage = mk;
       L.style.maskImage = mk;
       L.style.opacity = kk > 0.85 ? 1 - (kk - 0.85) / 0.15 : 1;
@@ -1241,4 +1291,41 @@
   setTimeout(function () {
     if (!fin) startFinish(performance.now());
   }, MAX + 2000);
+})();
+
+// transition to the Astra page: a black hole opens at the link and swallows the screen
+(function () {
+  var going = false;
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href="astra.html"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return;
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    e.preventDefault();
+    if (going) return;
+    going = true;
+    var r = a.getBoundingClientRect(),
+      m = document.querySelector("main"),
+      b = m.getBoundingClientRect(),
+      x = r.left + r.width / 2,
+      y = r.top + r.height / 2,
+      d = document.createElement("div");
+    d.className = "dive";
+    d.style.left = x + "px";
+    d.style.top = y + "px";
+    m.style.transformOrigin = x - b.left + "px " + (y - b.top) + "px";
+    document.body.appendChild(d);
+    document.documentElement.classList.add("dive-pull");
+    setTimeout(function () {
+      location.href = a.href;
+    }, 760);
+  });
+  // coming back with the browser's Back button: clear the overlay
+  addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    going = false;
+    document.documentElement.classList.remove("dive-pull");
+    var d = document.querySelector(".dive");
+    if (d) d.remove();
+  });
 })();

@@ -1,0 +1,2153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Project Astra | Muhammad Tauha</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta
+      name="description"
+      content="Project Astra, a gravity themed first-person game revolving around a black hole, developed by Muhammad Tauha in Godot 4.7."
+    />
+    <link rel="canonical" href="https://tea505.github.io/PortfolioWeb/astra.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tea505.github.io/PortfolioWeb/astra.html" />
+    <meta property="og:site_name" content="Muhammad Tauha" />
+    <meta property="og:title" content="Project Astra | Muhammad Tauha" />
+    <meta
+      property="og:description"
+      content="A gravity themed game revolving around a black hole. See the arenas, weapons, enemies, code and original music."
+    />
+    <meta
+      property="og:image"
+      content="https://tea505.github.io/PortfolioWeb/media/astra-share.jpg"
+    />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Astra title beside a black hole seen from the observation deck"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='22' fill='%23000' stroke='%23ff8a3d' stroke-width='6'/%3E%3C/svg%3E"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Sora:wght@200;400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="main.css" />
+    <link rel="stylesheet" href="astra.css" />
+  </head>
+  <body class="astra">
+    <div class="a-enter" aria-hidden="true"></div>
+    <div class="a-bg" aria-hidden="true">
+      <div class="a-bg-img"></div>
+      <div class="hud hud-tr">
+        <b>OUTPOST 7 // OBSERVATION DECK</b>
+        <span>
+          <i class="rec"></i>
+          REC &nbsp; CAM 04
+        </span>
+        <span>
+          T+
+          <em id="tc">00:00:00</em>
+        </span>
+        <span>
+          SIGNAL
+          <i class="sig">
+            <s></s>
+            <s></s>
+            <s></s>
+            <s></s>
+          </i>
+        </span>
+        <span>
+          GRAV FIELD
+          <i class="meter"><s id="gm"></s></i>
+        </span>
+      </div>
+      <i class="brk brk-tl"></i>
+      <i class="brk brk-tr"></i>
+      <i class="brk brk-bl"></i>
+      <i class="brk brk-br"></i>
+    </div>
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <div class="fx-scan" aria-hidden="true"></div>
+    <header>
+      <a href="index.html">Muhammad Tauha</a>
+      <button
+        id="menu"
+        type="button"
+        aria-label="Toggle menu"
+        aria-expanded="false"
+        aria-controls="nav"
+      >
+        <span></span>
+        <span></span>
+      </button>
+      <nav id="nav">
+        <a href="#overview">Overview</a>
+        <a href="#gameplay">Gameplay</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#arsenal">Arsenal</a>
+        <a href="#enemies">Enemies</a>
+        <a href="#code">Code</a>
+        <a href="#skills">Skills</a>
+        <a href="index.html#work">All projects</a>
+      </nav>
+      <div class="a-player" id="player" role="group" aria-label="Astra soundtrack player">
+        <i class="p-bg" aria-hidden="true"></i>
+        <button class="p-disc" type="button" aria-label="Play or pause"><i></i></button>
+        <div class="p-info">
+          <span class="p-no">Track 01 / 05</span>
+          <b class="p-title">Before The Bells</b>
+        </div>
+        <div class="p-wave">
+          <canvas aria-hidden="true"></canvas>
+          <input
+            class="p-seek"
+            type="range"
+            min="0"
+            max="1000"
+            value="0"
+            aria-label="Position in song"
+          />
+        </div>
+        <span class="p-time">0:00 / 0:43</span>
+        <div class="p-btns">
+          <button class="p-prev" type="button" aria-label="Previous song">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 5h2v14H6zM20 5v14L9 12z" />
+            </svg>
+          </button>
+          <button class="p-play" type="button" aria-label="Play soundtrack">
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 4v16l13-8z" />
+            </svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+            </svg>
+          </button>
+          <button class="p-next" type="button" aria-label="Next song">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 5h2v14h-2zM4 5v14l11-7z" />
+            </svg>
+          </button>
+        </div>
+        <div class="p-sound">
+          <button class="p-mute" type="button" aria-label="Mute">
+            <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9v6h4l5 5V4L8 9zM16 8.5v7a4 4 0 0 0 0-7z" />
+            </svg>
+            <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9v6h4l5 5V4L8 9zM15.5 9.5l5 5-1.2 1.2-5-5zM20.5 9.5l-5 5 1.2 1.2 5-5z" />
+            </svg>
+          </button>
+          <input class="p-vol" type="range" min="0" max="100" value="45" aria-label="Volume" />
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="a-hero">
+        <a class="back" href="index.html#work">&larr; Back to projects</a>
+        <div style="height: 28px"></div>
+        <span class="a-kicker">Featured project &middot; In development</span>
+        <h1 class="a-title" data-text="ASTRA">ASTRA</h1>
+        <p class="a-tag">Nothing escapes</p>
+        <p class="lead">
+          A 3D modeled, gravity themed game revolving around a black hole, which I'm currently
+          developing using GDScript and C++ in Godot 4.7.
+        </p>
+        <div class="a-video">
+          <div class="a-video-hud" aria-hidden="true">
+            <span>
+              <i class="rec"></i>
+              FEED 01 // BUILD PREVIEW
+            </span>
+            <span>GODOT 4.7</span>
+          </div>
+          <video
+            src="media/astra-preview.mp4"
+            poster="media/astra-poster.jpg"
+            controls
+            muted
+            playsinline
+            preload="metadata"
+            aria-label="Project Astra boot sequence and main menu"
+          ></video>
+        </div>
+      </section>
+
+      <section id="overview" class="a-story">
+        <div class="fall" id="fall">
+          <div class="fall-stage">
+            <div class="fall-stars" aria-hidden="true"></div>
+            <div class="fall-eye" aria-hidden="true">
+              <img src="media/eye.jpg" alt="" width="1600" height="1000" loading="lazy" />
+            </div>
+            <canvas class="fall-live" aria-hidden="true"></canvas>
+            <div class="fall-shade" aria-hidden="true"></div>
+            <div class="fall-hud" aria-hidden="true">
+              <span>
+                Distance
+                <b id="fd">40.0</b>
+                R
+              </span>
+              <span>
+                Your clock
+                <b id="ft">98.7</b>
+                %
+              </span>
+            </div>
+            <ol class="fall-lines">
+              <li>
+                <span>Capsule</span>
+                <b>Occupant Seven. Revival complete.</b>
+              </li>
+              <li>
+                <b>You wake in a crashed medical capsule, on a planet circling a black hole.</b>
+              </li>
+              <li>
+                <b>Everyone who was meant to rescue you is dead.</b>
+                <em>Rescue beacon active. No reply. No reply. No reply.</em>
+              </li>
+              <li>
+                <b>Their own machines did it, and they are still following orders.</b>
+                <em>Exposure confirmed. Remain where you are.</em>
+              </li>
+              <li><b>Of everyone on this world, you are the only one who was sent away.</b></li>
+              <li><b>Find out why.</b></li>
+            </ol>
+            <span class="fall-cue" aria-hidden="true">Scroll to fall</span>
+            <a class="fall-skip" href="#story">Skip</a>
+          </div>
+        </div>
+        <div class="a-wrap" id="story">
+          <p class="a-eyebrow rv">
+            <span>// 01</span>
+            Overview
+          </p>
+          <h2 class="rv">Three things outlived the expedition</h2>
+          <p class="rv">
+            They came to draw power from the black hole they call the Eye. Then their drill broke
+            into something living under the rock. What's left is fighting over the planet, and all
+            of it stands between you and the answer.
+          </p>
+          <div class="a-sides">
+            <article class="a-side net rv">
+              <div class="a-side-pic">
+                <img
+                  src="media/game/trooper.webp"
+                  alt=""
+                  width="768"
+                  height="1200"
+                  loading="lazy"
+                />
+              </div>
+              <h3>The machines</h3>
+              <p class="a-kind">Security net</p>
+              <blockquote>Containment order seven is in effect.</blockquote>
+              <p>
+                Told to contain the outbreak by killing anyone exposed. By now that means everyone,
+                and no one is left to call it off.
+              </p>
+            </article>
+            <article class="a-side sick rv">
+              <div class="a-side-pic">
+                <img
+                  src="media/game/infected.webp"
+                  alt=""
+                  width="768"
+                  height="1200"
+                  loading="lazy"
+                />
+              </div>
+              <h3>The infected</h3>
+              <p class="a-kind">Crew taken by the Bloom</p>
+              <blockquote>Shift ends at six. Shift ends at six.</blockquote>
+              <p>
+                The growth under the rock spreads through people too. Some of them still believe
+                they are at work.
+              </p>
+            </article>
+            <article class="a-side up rv">
+              <div class="a-side-pic">
+                <img
+                  src="media/game/ascended.webp"
+                  alt=""
+                  width="768"
+                  height="1200"
+                  loading="lazy"
+                />
+              </div>
+              <h3>The Ascended</h3>
+              <p class="a-kind">Cult of the Monolith</p>
+              <blockquote>The ground still has you.</blockquote>
+              <p>
+                They ran to a tower far older than the expedition, began to worship it, and stopped
+                needing the ground.
+              </p>
+            </article>
+          </div>
+          <figure class="a-log rv">
+            <figcaption>
+              <i class="rec"></i>
+              Recorder found in a store room
+            </figcaption>
+            <blockquote>
+              They're launching the medical capsules. All of them. Somebody said one of the patients
+              is the reason for all of it. I hope they make it. I hope it was worth us.
+            </blockquote>
+          </figure>
+        </div>
+      </section>
+
+      <section id="gameplay">
+        <p class="a-eyebrow rv">
+          <span>// 02</span>
+          Gameplay
+        </p>
+        <h2 class="rv">What I'm building</h2>
+        <div class="a-split">
+          <div class="rv">
+            <h3>Outpost 7 is still running. Its crew isn't.</h3>
+            <p>
+              The game boots into a damaged station's terminal, then opens on an observation deck
+              looking straight into a black hole. That deck is the main menu, kept as a live 3D
+              scene, and you get to walk through it later in the campaign.
+            </p>
+            <p>
+              Everything in Astra is built around gravity: controlling it, fighting with it, and
+              surviving next to something that pulls everything in.
+            </p>
+          </div>
+          <pre class="a-terminal rv" aria-label="Boot terminal from the game">
+&gt; OUTPOST 7 // OBSERVATION DECK
+&gt; EMERGENCY POWER ...... OK
+&gt; MEMORY ............... 62% CORRUPT
+&gt; CREW MANIFEST ........ 0 OF 41 RESPONDING
+&gt; EXTERNAL SENSORS ..... ONLINE
+<span class="r">&gt; AWAITING</span><span class="cur"></span></pre>
+        </div>
+        <div class="a-feats">
+          <article class="card rv">
+            <span class="num">01</span>
+            <h3>Gravity and black holes</h3>
+            <p>
+              The whole game revolves around gravity control and black holes, from the menu scene to
+              how you move and fight.
+            </p>
+          </article>
+          <article class="card rv">
+            <span class="num">02</span>
+            <h3>Firearms</h3>
+            <p>
+              First-person arms connected to the guns, with hand-keyed animation, extended, drum and
+              fast magazine options, and reloads that account for the optic you're using.
+            </p>
+          </article>
+          <article class="card rv">
+            <span class="num">03</span>
+            <h3>Blades</h3>
+            <p>
+              Melee swords with smooth, properly keyframed first-person animation, plus a quick
+              blade strike while a gun is equipped.
+            </p>
+          </article>
+          <article class="card rv">
+            <span class="num">04</span>
+            <h3>Designed levels</h3>
+            <p>
+              Every level is laid out by hand, with interiors and exteriors that each have a
+              purpose, and arenas shaped around how you move and fight.
+            </p>
+          </article>
+          <article class="card rv">
+            <span class="num">05</span>
+            <h3>Campaign</h3>
+            <p>
+              A prologue and four acts, from a crash in volcanic ash, through valley, desert, coast
+              and forest, to open ice where gravity starts to let go.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="gallery">
+        <p class="a-eyebrow rv">
+          <span>// 03</span>
+          Gallery
+        </p>
+        <h2 class="rv">From the build</h2>
+        <div class="a-gallery">
+          <figure class="rv">
+            <img
+              src="media/game/shot-meadow-day.jpg"
+              alt="Meadow biome by day with stone spires and tall grass"
+              width="600"
+              height="340"
+              loading="lazy"
+            />
+            <figcaption>Meadow Lands biome</figcaption>
+          </figure>
+          <figure class="rv">
+            <img
+              src="media/game/shot-meadow-night.jpg"
+              alt="Meadow biome at night with an aurora and the black hole overhead"
+              width="600"
+              height="334"
+              loading="lazy"
+            />
+            <figcaption>Meadow Lands at night</figcaption>
+          </figure>
+          <figure class="rv">
+            <img
+              src="media/game/shot-monolith.jpg"
+              alt="A dark monolith among palms and glowing plants at night"
+              width="600"
+              height="334"
+              loading="lazy"
+            />
+            <figcaption>The Monolith</figcaption>
+          </figure>
+          <figure class="rv">
+            <img
+              src="media/game/shot-taiga.jpg"
+              alt="Snow falling over a dark pine forest, revolver in hand"
+              width="600"
+              height="334"
+              loading="lazy"
+            />
+            <figcaption>Snow in the Taiga</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="arenas">
+        <p class="a-eyebrow rv">
+          <span>// 04</span>
+          Arenas
+        </p>
+        <h2 class="rv">Places to fight</h2>
+        <p class="rv">Blender renders of the arenas built for the campaign.</p>
+        <div class="a-show rv" id="show">
+          <div class="a-stage">
+            <figure class="a-slide on">
+              <img
+                src="media/game/arena-shattered-observatory.jpg"
+                alt="A ruined observatory scattered across floating islands, with its split dome, telescope, open hall and gravity engines"
+                width="1600"
+                height="900"
+                loading="lazy"
+              />
+              <figcaption>The Shattered Observatory</figcaption>
+            </figure>
+            <figure class="a-slide" aria-hidden="true">
+              <img
+                src="media/game/arena-blackwood-abbey-nave.jpg"
+                alt="The candlelit nave of a ruined stone abbey at night"
+                width="1280"
+                height="720"
+                loading="lazy"
+              />
+              <figcaption>Blackwood Abbey</figcaption>
+            </figure>
+            <figure class="a-slide" aria-hidden="true">
+              <img
+                src="media/game/arena-cinder-foundry-hall.jpg"
+                alt="A foundry hall with a ladle pouring molten metal into a channel"
+                width="1280"
+                height="720"
+                loading="lazy"
+              />
+              <figcaption>Cinder Foundry</figcaption>
+            </figure>
+            <figure class="a-slide" aria-hidden="true">
+              <img
+                src="media/game/arena-hollow-spire-violet.jpg"
+                alt="A violet cavern of glowing crystals over a mirror-dark floor"
+                width="1280"
+                height="720"
+                loading="lazy"
+              />
+              <figcaption>The Hollow Spire</figcaption>
+            </figure>
+            <button class="a-pause" type="button" aria-label="Pause slideshow"></button>
+          </div>
+          <div class="a-thumbs">
+            <button
+              class="a-thumb on"
+              type="button"
+              aria-label="Show The Shattered Observatory"
+              aria-pressed="true"
+            >
+              <img
+                src="media/game/arena-shattered-observatory.jpg"
+                alt=""
+                width="1600"
+                height="900"
+                loading="lazy"
+              />
+              <span>The Shattered Observatory</span>
+              <i></i>
+            </button>
+            <button
+              class="a-thumb"
+              type="button"
+              aria-label="Show Blackwood Abbey"
+              aria-pressed="false"
+            >
+              <img
+                src="media/game/arena-blackwood-abbey-nave.jpg"
+                alt=""
+                width="1280"
+                height="720"
+                loading="lazy"
+              />
+              <span>Blackwood Abbey</span>
+              <i></i>
+            </button>
+            <button
+              class="a-thumb"
+              type="button"
+              aria-label="Show Cinder Foundry"
+              aria-pressed="false"
+            >
+              <img
+                src="media/game/arena-cinder-foundry-hall.jpg"
+                alt=""
+                width="1280"
+                height="720"
+                loading="lazy"
+              />
+              <span>Cinder Foundry</span>
+              <i></i>
+            </button>
+            <button
+              class="a-thumb"
+              type="button"
+              aria-label="Show The Hollow Spire"
+              aria-pressed="false"
+            >
+              <img
+                src="media/game/arena-hollow-spire-violet.jpg"
+                alt=""
+                width="1280"
+                height="720"
+                loading="lazy"
+              />
+              <span>The Hollow Spire</span>
+              <i></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="arsenal">
+        <p class="a-eyebrow rv">
+          <span>// 05</span>
+          Arsenal
+        </p>
+        <h2 class="rv">Guns and blades</h2>
+        <p class="rv">
+          Rendered from the models and textures used in the game. They turn on their own. Drag one
+          to take over.
+        </p>
+        <div class="a-guns">
+          <article class="a-gun rv">
+            <div
+              class="spin"
+              data-sheet="media/game/spin/glock-19.webp"
+              data-loop="media/game/spin/glock-19.mp4"
+              data-frames="36"
+              data-turn="360"
+              tabindex="0"
+              role="slider"
+              aria-label="Turn the Glock 19"
+              aria-valuemin="0"
+              aria-valuemax="360"
+              aria-valuenow="0"
+            >
+              <img
+                src="media/game/glock-19.webp"
+                alt="Glock 19"
+                width="1080"
+                height="600"
+                loading="lazy"
+              />
+              <span class="spin-tip" aria-hidden="true">Drag to spin</span>
+            </div>
+            <h3>Glock 19</h3>
+            <p class="a-kind">Compact 9mm pistol</p>
+            <p>
+              A light, fast sidearm. Run it dry and the slide is pulled back by hand to finish the
+              reload.
+            </p>
+          </article>
+          <article class="a-gun rv">
+            <div
+              class="spin"
+              data-sheet="media/game/spin/atlas.webp"
+              data-loop="media/game/spin/atlas.mp4"
+              data-frames="36"
+              data-turn="360"
+              tabindex="0"
+              role="slider"
+              aria-label="Turn the Atlas"
+              aria-valuemin="0"
+              aria-valuemax="360"
+              aria-valuenow="0"
+            >
+              <img
+                src="media/game/atlas.webp"
+                alt="Atlas"
+                width="1080"
+                height="600"
+                loading="lazy"
+              />
+              <span class="spin-tip" aria-hidden="true">Drag to spin</span>
+            </div>
+            <h3>Atlas</h3>
+            <p class="a-kind">Machine gun</p>
+            <p>
+              Belt fed. Reloading means opening the cover, swapping the box and laying a new belt.
+            </p>
+          </article>
+          <article class="a-gun rv">
+            <div
+              class="spin"
+              data-sheet="media/game/spin/volk.webp"
+              data-loop="media/game/spin/volk.mp4"
+              data-frames="36"
+              data-turn="360"
+              tabindex="0"
+              role="slider"
+              aria-label="Turn the Volk"
+              aria-valuemin="0"
+              aria-valuemax="360"
+              aria-valuenow="0"
+            >
+              <img src="media/game/volk.webp" alt="Volk" width="1080" height="600" loading="lazy" />
+              <span class="spin-tip" aria-hidden="true">Drag to spin</span>
+            </div>
+            <h3>Volk</h3>
+            <p class="a-kind">Rifle</p>
+            <p>Its curved magazine rocks forward out of the well before the handle is racked.</p>
+          </article>
+          <article class="a-gun rv">
+            <div
+              class="spin"
+              data-sheet="media/game/spin/kestrel.webp"
+              data-loop="media/game/spin/kestrel.mp4"
+              data-frames="36"
+              data-turn="360"
+              tabindex="0"
+              role="slider"
+              aria-label="Turn the Kestrel"
+              aria-valuemin="0"
+              aria-valuemax="360"
+              aria-valuenow="0"
+            >
+              <img
+                src="media/game/kestrel.webp"
+                alt="Kestrel"
+                width="1080"
+                height="600"
+                loading="lazy"
+              />
+              <span class="spin-tip" aria-hidden="true">Drag to spin</span>
+            </div>
+            <h3>Kestrel</h3>
+            <p class="a-kind">Submachine gun</p>
+            <p>Quick and close range, with standard, extended, dual and drum magazines.</p>
+          </article>
+          <article class="a-gun rv">
+            <div
+              class="spin"
+              data-sheet="media/game/spin/solaris.webp"
+              data-loop="media/game/spin/solaris.mp4"
+              data-frames="36"
+              data-turn="360"
+              tabindex="0"
+              role="slider"
+              aria-label="Turn the Solaris"
+              aria-valuemin="0"
+              aria-valuemax="360"
+              aria-valuenow="0"
+            >
+              <img
+                src="media/game/solaris.webp"
+                alt="Solaris"
+                width="1080"
+                height="600"
+                loading="lazy"
+              />
+              <span class="spin-tip" aria-hidden="true">Drag to spin</span>
+            </div>
+            <h3>Solaris</h3>
+            <p class="a-kind">Energy lance</p>
+            <p>A long, scoped energy weapon finished in white and gold.</p>
+          </article>
+          <article class="a-gun rv">
+            <div
+              class="spin"
+              data-sheet="media/game/spin/needle.webp"
+              data-loop="media/game/spin/needle.mp4"
+              data-frames="36"
+              data-turn="360"
+              tabindex="0"
+              role="slider"
+              aria-label="Turn the Needle"
+              aria-valuemin="0"
+              aria-valuemax="360"
+              aria-valuenow="0"
+            >
+              <img
+                src="media/game/needle.webp"
+                alt="Needle"
+                width="1080"
+                height="600"
+                loading="lazy"
+              />
+              <span class="spin-tip" aria-hidden="true">Drag to spin</span>
+            </div>
+            <h3>Needle</h3>
+            <p class="a-kind">Quiet carbine</p>
+            <p>
+              Violet on black, and very accurate when aimed. Ten shots, fed by a cell that slides in
+              from the side.
+            </p>
+          </article>
+        </div>
+        <div class="a-blades">
+          <article class="a-blade rv" style="--tint: #ff2a38; --glow: rgba(255, 42, 56, 0.2)">
+            <div
+              class="spin a-blade-detail"
+              data-sheet="media/game/spin/sanguine.webp"
+              data-loop="media/game/spin/sanguine.mp4"
+              data-frames="24"
+              data-turn="180"
+              tabindex="0"
+              role="slider"
+              aria-label="Turn the Sanguine"
+              aria-valuemin="0"
+              aria-valuemax="180"
+              aria-valuenow="0"
+            >
+              <img
+                src="media/game/sanguine-detail.webp"
+                alt="Sanguine, close up of the guard and engraving"
+                width="1200"
+                height="720"
+                loading="lazy"
+              />
+              <span class="spin-tip" aria-hidden="true">Drag to spin</span>
+            </div>
+            <img
+              class="a-blade-full"
+              src="media/game/sanguine.webp"
+              alt="Sanguine, full length"
+              width="1400"
+              height="242"
+              loading="lazy"
+            />
+            <h3>Sanguine</h3>
+            <p class="a-kind">Flame blade</p>
+            <p>
+              Near-black steel with crimson veins that pulse. Every cut that lands restores health.
+            </p>
+          </article>
+          <article class="a-blade rv" style="--tint: #ffb838; --glow: rgba(255, 184, 56, 0.2)">
+            <div
+              class="spin a-blade-detail"
+              data-sheet="media/game/spin/longsword.webp"
+              data-loop="media/game/spin/longsword.mp4"
+              data-frames="24"
+              data-turn="180"
+              tabindex="0"
+              role="slider"
+              aria-label="Turn the Longsword"
+              aria-valuemin="0"
+              aria-valuemax="180"
+              aria-valuenow="0"
+            >
+              <img
+                src="media/game/longsword-detail.webp"
+                alt="Longsword, close up of the guard and engraving"
+                width="1200"
+                height="720"
+                loading="lazy"
+              />
+              <span class="spin-tip" aria-hidden="true">Drag to spin</span>
+            </div>
+            <img
+              class="a-blade-full"
+              src="media/game/longsword.webp"
+              alt="Longsword, full length"
+              width="1400"
+              height="267"
+              loading="lazy"
+            />
+            <h3>Longsword</h3>
+            <p class="a-kind">Double-edged</p>
+            <p>
+              Gold vine inlaid up the steel. The longest reach and the heaviest cuts of all the
+              blades.
+            </p>
+          </article>
+          <article class="a-blade rv" style="--tint: #4dff73; --glow: rgba(77, 255, 115, 0.2)">
+            <div
+              class="spin a-blade-detail"
+              data-sheet="media/game/spin/bastion.webp"
+              data-loop="media/game/spin/bastion.mp4"
+              data-frames="24"
+              data-turn="180"
+              tabindex="0"
+              role="slider"
+              aria-label="Turn the Bastion"
+              aria-valuemin="0"
+              aria-valuemax="180"
+              aria-valuenow="0"
+            >
+              <img
+                src="media/game/bastion-detail.webp"
+                alt="Bastion, close up of the guard and engraving"
+                width="1200"
+                height="720"
+                loading="lazy"
+              />
+              <span class="spin-tip" aria-hidden="true">Drag to spin</span>
+            </div>
+            <img
+              class="a-blade-full"
+              src="media/game/bastion.webp"
+              alt="Bastion, full length"
+              width="1400"
+              height="291"
+              loading="lazy"
+            />
+            <h3>Bastion</h3>
+            <p class="a-kind">Broadsword</p>
+            <p>
+              A column of glowing runes down a wide blade that covers a broad arc when you guard.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="enemies">
+        <p class="a-eyebrow rv">
+          <span>// 06</span>
+          Enemies
+        </p>
+        <h2 class="rv">What's waiting for you</h2>
+        <div class="a-mobs">
+          <article class="a-mob rv">
+            <div class="clip" data-clip="media/game/clip/infected.mp4">
+              <img
+                src="media/game/infected.webp"
+                alt="Infected"
+                width="768"
+                height="1200"
+                loading="lazy"
+              />
+            </div>
+            <h3>Infected</h3>
+            <p class="a-kind">Bloom-taken crew</p>
+            <p>
+              Once part of the crew, now overgrown and glowing. Sprints at you, swiping with bone
+              claws.
+            </p>
+          </article>
+          <article class="a-mob rv">
+            <div class="clip" data-clip="media/game/clip/ascended.mp4">
+              <img
+                src="media/game/ascended.webp"
+                alt="Ascended"
+                width="768"
+                height="1200"
+                loading="lazy"
+              />
+            </div>
+            <h3>Ascended</h3>
+            <p class="a-kind">Cultist</p>
+            <p>Floats toward you, throws gravity orbs and crushes the ground where you stand.</p>
+          </article>
+          <article class="a-mob rv">
+            <div class="clip" data-clip="media/game/clip/mutant.mp4">
+              <img
+                src="media/game/mutant.webp"
+                alt="Mutant"
+                width="768"
+                height="1200"
+                loading="lazy"
+              />
+            </div>
+            <h3>Mutant</h3>
+            <p class="a-kind">Brute</p>
+            <p>
+              Twice your height, with crystal grown through both arms. Swipes up close and leaps in
+              with a slam you have to dodge.
+            </p>
+          </article>
+          <article class="a-mob rv">
+            <div class="clip" data-clip="media/game/clip/sentry-drones.mp4">
+              <img
+                src="media/game/sentry-drones.webp"
+                alt="Sentry drones"
+                width="768"
+                height="1200"
+                loading="lazy"
+              />
+            </div>
+            <h3>Sentry drones</h3>
+            <p class="a-kind">Flying patrol</p>
+            <p>
+              Strafe at range. The eye charges before each shot, and every fourth bolt must be
+              dodged.
+            </p>
+          </article>
+          <article class="a-mob rv">
+            <div class="clip" data-clip="media/game/clip/trooper.mp4">
+              <img
+                src="media/game/trooper.webp"
+                alt="Trooper"
+                width="768"
+                height="1200"
+                loading="lazy"
+              />
+            </div>
+            <h3>Trooper</h3>
+            <p class="a-kind">Security android</p>
+            <p>Holds its aim, fires in bursts and rushes when it sees an opening.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="code">
+        <p class="a-eyebrow rv">
+          <span>// 07</span>
+          Programming
+        </p>
+        <h2 class="rv">How I put my skills to work</h2>
+        <p class="rv">
+          Astra is where I apply what I know about programming. These are excerpts from the project
+          and the problems they solve.
+        </p>
+        <div class="a-codes">
+          <article class="a-code rv">
+            <h3>Bending light around the black hole</h3>
+            <p>
+              Each pixel follows its own ray of light through curved space, step by step, until the
+              ray escapes or falls in. The disk, the bright ring and the warped stars all come out
+              of that math.
+            </p>
+            <div class="a-file">
+              <span>deck_hole.gdshaderinc</span>
+              <span>GDShader</span>
+            </div>
+            <pre
+              tabindex="0"
+              aria-label="Code excerpt from deck_hole.gdshaderinc"
+            ><b>vec3</b> acc = -<u>1.5</u> * h2 * p / pow(r, <u>5.0</u>);
+v += <u>0.5</u> * dt * acc;
+<b>vec3</b> pn = p + dt * v;
+<b>float</b> rn = length(pn);
+acc = -<u>1.5</u> * h2 * pn / pow(rn, <u>5.0</u>);
+v += <u>0.5</u> * dt * acc;
+...
+<b>if</b> (rn &lt; <u>1.0</u>) { captured = <b>true</b>; <b>break</b>; }</pre>
+          </article>
+          <article class="a-code rv">
+            <h3>Holding the frame rate</h3>
+            <p>
+              The game measures how long the graphics card takes on each frame, then lowers or
+              raises the 3D resolution to stay inside the time budget.
+            </p>
+            <div class="a-file">
+              <span>dynamic_resolution.gd</span>
+              <span>GDScript</span>
+            </div>
+            <pre
+              tabindex="0"
+              aria-label="Code excerpt from dynamic_resolution.gd"
+            ><b>var</b> budget := <u>1000.0</u> / target_fps
+<b>var</b> want := _scale
+<b>if</b> _gpu &gt; budget * <u>0.97</u>:
+    <em># GPU time goes roughly with the number of pixels</em>
+    want = _scale * clampf(sqrt(budget * <u>0.88</u> / _gpu), <u>0.8</u>, <u>1.0</u>)
+    want = floorf(want * <u>20.0</u> + <u>0.001</u>) / <u>20.0</u></pre>
+          </article>
+          <article class="a-code rv">
+            <h3>A gravity well you have to escape</h3>
+            <p>
+              One enemy ability drags the player toward a point before it collapses. It changes the
+              player's velocity directly, so running, jumping and dashing all still matter.
+            </p>
+            <div class="a-file">
+              <span>enemy_base.gd</span>
+              <span>GDScript</span>
+            </div>
+            <pre
+              tabindex="0"
+              aria-label="Code excerpt from enemy_base.gd"
+            ><b>var</b> wp: Vector3 = _well.pos
+<b>var</b> to := wp - pl.global_position
+to.y = <u>0.0</u>
+<b>if</b> to.length() &lt; <b>float</b>(a.radius) * <u>2.2</u> <b>and</b> <b>float</b>(_well.t) &lt; <u>1.6</u>:
+    pl.velocity += to.normalized() * <u>14.0</u> * delta   <em># the pull</em></pre>
+          </article>
+        </div>
+        <div class="a-feats a-apply">
+          <article class="card rv">
+            <h3>Enemy decision making</h3>
+            <p>
+              Each enemy builds its next move from parts: how it approaches, which attacks it
+              chains, how it times them and what it does after. On the hardest setting it tracks
+              your habits and adjusts.
+            </p>
+            <div class="a-tags">
+              <mark>GDScript</mark>
+              <mark>AI programming</mark>
+              <mark>Game design</mark>
+            </div>
+          </article>
+          <article class="card rv">
+            <h3>Generated worlds</h3>
+            <p>
+              Terrain, climate, rivers and fifteen biomes come from functions that only read data,
+              so background threads can build the land while you play.
+            </p>
+            <div class="a-tags">
+              <mark>GDScript</mark>
+              <mark>Procedural generation</mark>
+              <mark>Multithreading</mark>
+            </div>
+          </article>
+          <article class="card rv">
+            <h3>Reload animation system</h3>
+            <p>
+              One system drives every gun. Magazines, belts, shells, cylinders and break actions
+              each follow their real path, with the hands posed to match.
+            </p>
+            <div class="a-tags">
+              <mark>GDScript</mark>
+              <mark>Animation programming</mark>
+              <mark>3D math</mark>
+            </div>
+          </article>
+          <article class="card rv">
+            <h3>Screen effects on the GPU</h3>
+            <p>
+              Lens distortion and weapon motion blur run as compute shaders over the finished frame.
+            </p>
+            <div class="a-tags">
+              <mark>GLSL</mark>
+              <mark>Compute shaders</mark>
+              <mark>Graphics programming</mark>
+            </div>
+          </article>
+          <article class="card rv">
+            <h3>Shared level structure</h3>
+            <p>
+              Every level inherits from one base class, so the pause menu, settings, saves and debug
+              tools work the same everywhere.
+            </p>
+            <div class="a-tags">
+              <mark>GDScript</mark>
+              <mark>Object-oriented design</mark>
+              <mark>Software architecture</mark>
+            </div>
+          </article>
+          <article class="card rv">
+            <h3>Model building tools</h3>
+            <p>
+              Python scripts build the guns and enemies in Blender, bake their textures and export
+              them ready for the game.
+            </p>
+            <div class="a-tags">
+              <mark>Python</mark>
+              <mark>Blender</mark>
+              <mark>Tool development</mark>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="soundtrack">
+        <p class="a-eyebrow rv">
+          <span>// 08</span>
+          Soundtrack
+        </p>
+        <h2 class="rv">Music by Tea</h2>
+        <p class="rv">
+          I write the soundtrack myself. These tracks play on the observation deck's radio, with
+          "Before The Bells" starting as soon as the game boots. Pick one to hear it.
+        </p>
+        <ol class="a-tracks rv">
+          <li>
+            <button
+              type="button"
+              data-src="media/music/before-the-bells.mp3"
+              data-wave="pkmpplpplqpprtvrutottpvqwvrurutpuuowszx5224776eedlmk"
+              data-title="Before The Bells"
+              data-len="0:43"
+              aria-label="Play Before The Bells"
+            >
+              <i class="eq">
+                <s></s>
+                <s></s>
+                <s></s>
+                <s></s>
+              </i>
+              Before The Bells
+              <span>0:43</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              data-src="media/music/the-bells-toll-for-no-one.mp3"
+              data-wave="89rtwwyyzyzywmpwywxyyzyzyrelqtwxyzyzyyqmuwyyzyvc0000"
+              data-title="The Bells Toll for No One"
+              data-len="2:36"
+              aria-label="Play The Bells Toll for No One"
+            >
+              <i class="eq">
+                <s></s>
+                <s></s>
+                <s></s>
+                <s></s>
+              </i>
+              The Bells Toll for No One
+              <span>2:36</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              data-src="media/music/singularity.mp3"
+              data-wave="bbhihpustwxxxwwxpiiisvuwxxzyyxyc9alxyyyzyzzyzthiiiib"
+              data-title="Singularity"
+              data-len="3:02"
+              aria-label="Play Singularity"
+            >
+              <i class="eq">
+                <s></s>
+                <s></s>
+                <s></s>
+                <s></s>
+              </i>
+              Singularity
+              <span>3:02</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              data-src="media/music/toll-of-the-void.mp3"
+              data-wave="ceqsssvyyyyheqtttvyyyysrrrlchssssxzzzzzyzzwwwwoeeeec"
+              data-title="Toll of the Void"
+              data-len="5:00"
+              aria-label="Play Toll of the Void"
+            >
+              <i class="eq">
+                <s></s>
+                <s></s>
+                <s></s>
+                <s></s>
+              </i>
+              Toll of the Void
+              <span>5:00</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              data-src="media/music/accretion.mp3"
+              data-wave="mlmppqprprprpqprmlkjzzzzzzzzzzzzzzzzsssssssszzzzzzzz"
+              data-title="Accretion"
+              data-len="2:58"
+              aria-label="Play Accretion"
+            >
+              <i class="eq">
+                <s></s>
+                <s></s>
+                <s></s>
+                <s></s>
+              </i>
+              Accretion
+              <span>2:58</span>
+            </button>
+          </li>
+        </ol>
+      </section>
+
+      <section id="skills">
+        <p class="a-eyebrow rv">
+          <span>// 09</span>
+          Skills
+        </p>
+        <h2 class="rv">Every skill in the build</h2>
+        <div class="a-skills">
+          <div class="rv">
+            <h3>Languages</h3>
+            <div class="a-stack">
+              <span>GDScript</span>
+              <span>C++</span>
+              <span>Python</span>
+              <span>GDShader</span>
+              <span>GLSL</span>
+            </div>
+          </div>
+          <div class="rv">
+            <h3>Tools</h3>
+            <div class="a-stack">
+              <span>Godot 4.7</span>
+              <span>Blender</span>
+              <span>Git</span>
+            </div>
+          </div>
+          <div class="rv">
+            <h3>Programming</h3>
+            <div class="a-stack">
+              <span>Graphics programming</span>
+              <span>AI programming</span>
+              <span>Procedural generation</span>
+              <span>Memory management</span>
+              <span>Performance optimization</span>
+              <span>Multithreading</span>
+              <span>Compute shaders</span>
+              <span>Animation programming</span>
+              <span>Object-oriented design</span>
+              <span>Software architecture</span>
+              <span>Tool development</span>
+              <span>3D math</span>
+            </div>
+          </div>
+          <div class="rv">
+            <h3>Design</h3>
+            <div class="a-stack">
+              <span>Game design</span>
+              <span>Level design</span>
+              <span>3D modeling</span>
+              <span>UI design</span>
+              <span>Music composition</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="a-end">
+        <h2 class="rv">More coming soon.</h2>
+        <p class="rv">Astra is in active development. Want to talk about it?</p>
+        <div class="btns rv">
+          <a class="btn" href="index.html#contact">Get in touch</a>
+          <a class="btn" href="index.html#work">Back to projects</a>
+        </div>
+      </section>
+    </main>
+    <footer>&copy; 2026 Muhammad Tauha</footer>
+
+    <script src="blackhole.js"></script>
+    <script>
+      (function () {
+        // mobile menu
+        var mb = document.getElementById("menu"),
+          nav = document.getElementById("nav");
+        mb.addEventListener("click", function () {
+          var o = nav.classList.toggle("open");
+          mb.setAttribute("aria-expanded", o ? "true" : "false");
+        });
+        nav.addEventListener("click", function (e) {
+          if (e.target.tagName === "A") {
+            nav.classList.remove("open");
+            mb.setAttribute("aria-expanded", "false");
+          }
+        });
+
+        // HUD: ticking timecode, parallax backdrop, gravity meter from scroll depth
+        var tc = document.getElementById("tc"),
+          gm = document.getElementById("gm"),
+          bg = document.querySelector(".a-bg-img"),
+          t0 = Date.now() - 154000;
+        function pad(n) {
+          return (n < 10 ? "0" : "") + n;
+        }
+        function tick() {
+          var s = Math.floor((Date.now() - t0) / 1000);
+          tc.textContent =
+            pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
+        }
+        tick();
+        setInterval(tick, 1000);
+        var ticking = false;
+        function onScroll() {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(function () {
+            var y = scrollY,
+              d = y / Math.max(1, document.body.scrollHeight - innerHeight);
+            bg.style.transform =
+              "translate3d(0," + y * 0.35 + "px,0) scale(" + (1.08 + y * 0.0002) + ")";
+            document.body.style.setProperty("--hero", Math.min(1, y / innerHeight).toFixed(3));
+            gm.style.width = 18 + d * 82 + "%";
+            ticking = false;
+          });
+        }
+        addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        // card light follows the cursor
+        document.querySelectorAll(".card").forEach(function (el) {
+          el.addEventListener("pointermove", function (e) {
+            var r = el.getBoundingClientRect();
+            el.style.setProperty("--mx", ((e.clientX - r.left) / r.width) * 100 + "%");
+            el.style.setProperty("--my", ((e.clientY - r.top) / r.height) * 100 + "%");
+          });
+        });
+
+        // soundtrack player: nothing downloads until play is pressed
+        (function () {
+          var P = document.getElementById("player"),
+            $ = function (s) {
+              return P.querySelector(s);
+            },
+            items = [].slice.call(document.querySelectorAll(".a-tracks button")),
+            au = new Audio(),
+            n = 0,
+            seeking = false,
+            film = document.querySelector(".a-video video"),
+            seek = $(".p-seek"),
+            vol = $(".p-vol"),
+            play = $(".p-play"),
+            mute = $(".p-mute");
+          au.preload = "none";
+          au.volume = 0.45; // starting volume
+          function fmt(s) {
+            s = Math.floor(s || 0);
+            return Math.floor(s / 60) + ":" + pad(s % 60);
+          }
+          function fill(r) {
+            r.style.setProperty("--f", (r.value / r.max) * 100 + "%");
+          }
+          function clock() {
+            var d = au.duration;
+            $(".p-time").textContent =
+              fmt(seeking ? (seek.value / 1000) * (d || 0) : au.currentTime) +
+              " / " +
+              (isFinite(d) ? fmt(d) : items[n].dataset.len);
+            if (!seeking) seek.value = isFinite(d) && d ? (au.currentTime / d) * 1000 : 0;
+            draw();
+          }
+          // the position bar: the song's real loudness as bars, lit up to where it's playing
+          var cv = $("canvas"),
+            cx = cv.getContext("2d"),
+            disc = $(".p-disc");
+          function draw() {
+            var w = cv.clientWidth,
+              t = cv.clientHeight,
+              r = Math.min(devicePixelRatio || 1, 2),
+              wave = items[n].dataset.wave,
+              at = seek.value / 1000,
+              k = wave.length,
+              g;
+            P.style.setProperty("--p", at * 360 + "deg");
+            if (!w) return; // (collapsed)
+            if (cv.width !== Math.round(w * r)) {
+              cv.width = Math.round(w * r);
+              cv.height = Math.round(t * r);
+            }
+            cx.setTransform(r, 0, 0, r, 0, 0);
+            cx.clearRect(0, 0, w, t);
+            g = cx.createLinearGradient(0, 0, w, 0);
+            g.addColorStop(0, "#ff5a36");
+            g.addColorStop(1, "#ffd9a8");
+            for (var i = 0; i < k; i++) {
+              var b = Math.max(2, (parseInt(wave[i], 36) / 35) * t);
+              cx.fillStyle = (i + 0.5) / k <= at ? g : "rgba(255,255,255,.26)";
+              cx.fillRect((i * w) / k, (t - b) / 2, w / k - 2, b);
+            }
+          }
+          function state() {
+            var on = !au.paused;
+            P.classList.toggle("playing", on);
+            play.setAttribute("aria-label", on ? "Pause soundtrack" : "Play soundtrack");
+            items.forEach(function (b, i) {
+              var here = on && i === n;
+              b.classList.toggle("on", i === n);
+              b.classList.toggle("playing", here);
+              b.setAttribute("aria-label", (here ? "Pause " : "Play ") + b.dataset.title);
+            });
+          }
+          function start() {
+            var p = au.play();
+            if (p)
+              p.catch(function (e) {
+                // (skipping quickly interrupts the song before; only a real failure is shown)
+                if (e.name !== "AbortError") $(".p-time").textContent = "Couldn't play this song";
+                state();
+              });
+          }
+          function load(i, go) {
+            n = (i + items.length) % items.length;
+            au.src = items[n].dataset.src;
+            $(".p-title").textContent = items[n].dataset.title;
+            $(".p-no").textContent = "Track " + pad(n + 1) + " / " + pad(items.length);
+            if (navigator.mediaSession && window.MediaMetadata)
+              navigator.mediaSession.metadata = new MediaMetadata({
+                title: items[n].dataset.title,
+                artist: "Tea",
+                album: "Project Astra",
+              });
+            seeking = false;
+            clock();
+            if (go) start();
+            state();
+          }
+          function toggle() {
+            if (au.paused) start();
+            else au.pause();
+          }
+          // skipping keeps the music playing if it was, and stays paused if it wasn't
+          function step(d) {
+            load(n + d, !au.paused);
+          }
+          play.addEventListener("click", toggle);
+          $(".p-prev").addEventListener("click", function () {
+            step(-1);
+          });
+          $(".p-next").addEventListener("click", function () {
+            step(1);
+          });
+          items.forEach(function (b, i) {
+            b.addEventListener("click", function () {
+              if (i === n) toggle();
+              else load(i, true);
+            });
+          });
+          seek.addEventListener("input", function () {
+            seeking = true;
+            clock();
+          });
+          seek.addEventListener("change", function () {
+            if (isFinite(au.duration)) au.currentTime = (seek.value / 1000) * au.duration;
+            seeking = false;
+            clock();
+          });
+          function setVol(v, m) {
+            au.volume = v;
+            au.muted = m;
+            vol.value = m ? 0 : v * 100;
+            fill(vol);
+            P.classList.toggle("muted", m || v === 0);
+            mute.setAttribute("aria-label", m || v === 0 ? "Unmute" : "Mute");
+          }
+          vol.addEventListener("input", function () {
+            setVol(vol.value / 100, false);
+          });
+          mute.addEventListener("click", function () {
+            if (au.muted || au.volume === 0) setVol(au.volume || 0.45, false);
+            else setVol(au.volume, true);
+          });
+          au.addEventListener("timeupdate", clock);
+          au.addEventListener("loadedmetadata", clock);
+          au.addEventListener("play", state);
+          au.addEventListener("pause", state);
+          au.addEventListener("ended", function () {
+            load(n + 1, true);
+          });
+          // don't talk over the preview video when its sound is on
+          ["play", "volumechange"].forEach(function (ev) {
+            film.addEventListener(ev, function () {
+              if (!film.paused && !film.muted && film.volume > 0) au.pause();
+            });
+          });
+          // the keyboard's and lock screen's media buttons
+          if (navigator.mediaSession && navigator.mediaSession.setActionHandler)
+            [
+              ["play", start],
+              [
+                "pause",
+                function () {
+                  au.pause();
+                },
+              ],
+              [
+                "previoustrack",
+                function () {
+                  step(-1);
+                },
+              ],
+              [
+                "nexttrack",
+                function () {
+                  step(1);
+                },
+              ],
+            ].forEach(function (h) {
+              try {
+                navigator.mediaSession.setActionHandler(h[0], h[1]);
+              } catch (e) {}
+            });
+          // any scrolling tucks the player into the top bar, beside the name; its disc opens it
+          var name = document.querySelector("header > a"),
+            openAt = -1,
+            ready = false,
+            reduced = matchMedia("(prefers-reduced-motion:reduce)");
+          function mini() {
+            var y = scrollY;
+            name.parentNode.classList.toggle("moved", y > 4);
+            if (openAt >= 0 && Math.abs(y - openAt) > 6) openAt = -1;
+            var m = y > 4 && openAt < 0;
+            if (m === P.classList.contains("mini")) return;
+            morph(m);
+            disc.setAttribute("aria-label", m ? "Open the player" : "Play or pause");
+          }
+          // the change of size, animated: the disc and buttons fly to their new places while the
+          // panel shrinks away behind them (or grows back). Only moves and fades, so it stays
+          // smooth on old phones; turning round halfway carries on from where things are.
+          var movers = [disc, $(".p-btns")],
+            rest = [].slice.call(P.querySelectorAll(".p-info, .p-wave, .p-time, .p-sound")),
+            running = [],
+            ghost = null;
+          function morph(m) {
+            var still = !P.animate || !ready || reduced.matches,
+              from = movers.map(function (e) {
+                return e.getBoundingClientRect();
+              }),
+              was = P.getBoundingClientRect(),
+              old = !still && m ? P.cloneNode(true) : null;
+            if (old) {
+              old.removeAttribute("id");
+              old.setAttribute("aria-hidden", "true");
+              old.classList.add("ghost");
+              old.querySelectorAll("button, input").forEach(function (e) {
+                e.disabled = true;
+              });
+              var k = old.querySelector("canvas");
+              if (k.width && k.height) k.getContext("2d").drawImage(cv, 0, 0);
+            }
+            running.forEach(function (a) {
+              a.cancel();
+            });
+            running = [];
+            if (ghost) ghost.remove();
+            ghost = old;
+            P.classList.toggle("mini", m);
+            draw();
+            if (still) return;
+            var now = P.getBoundingClientRect(),
+              glide = { duration: 460, easing: "cubic-bezier(.22,.8,.2,1)" };
+            movers.forEach(function (e, i) {
+              var a = from[i],
+                b = e.getBoundingClientRect(),
+                s = a.height / b.height;
+              e.style.transformOrigin = "0 0";
+              running.push(
+                e.animate(
+                  [
+                    {
+                      transform:
+                        "translate(" +
+                        (a.left - b.left) +
+                        "px," +
+                        (a.top - b.top) +
+                        "px) scale(" +
+                        s +
+                        ")",
+                    },
+                    { transform: "none" },
+                  ],
+                  glide,
+                ),
+              );
+            });
+            if (m) {
+              P.parentNode.insertBefore(old, P);
+              var out = old.animate(
+                [
+                  { opacity: 1, transform: "none" },
+                  { opacity: 0.55, offset: 0.4 },
+                  {
+                    opacity: 0,
+                    transform:
+                      "translate(" +
+                      (now.left - was.left) +
+                      "px," +
+                      (now.top - was.top) +
+                      "px) scale(.34)",
+                  },
+                ],
+                { duration: 360, easing: "cubic-bezier(.3,.6,.3,1)", fill: "forwards" },
+              );
+              out.onfinish = function () {
+                old.remove();
+              };
+              running.push(out);
+            } else {
+              running.push(
+                $(".p-bg").animate(
+                  [
+                    {
+                      opacity: 0,
+                      transform:
+                        "translate(" +
+                        (was.left - now.left) +
+                        "px," +
+                        (was.top - now.top) +
+                        "px) scale(.34)",
+                    },
+                    { opacity: 1, transform: "none" },
+                  ],
+                  glide,
+                ),
+              );
+              rest.forEach(function (e, i) {
+                running.push(
+                  e.animate(
+                    [
+                      { opacity: 0, transform: "translateY(10px)" },
+                      { opacity: 1, transform: "none" },
+                    ],
+                    { duration: 300, delay: 130 + i * 45, easing: "ease-out", fill: "backwards" },
+                  ),
+                );
+              });
+            }
+          }
+          function place() {
+            P.style.setProperty("--x", name.offsetLeft + name.offsetWidth + 14 + "px");
+            draw();
+          }
+          disc.addEventListener("click", function () {
+            if (!P.classList.contains("mini")) return toggle();
+            openAt = scrollY;
+            mini();
+          });
+          addEventListener("scroll", mini, { passive: true });
+          addEventListener("resize", place);
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+          setVol(0.45, false);
+          load(0, false);
+          place();
+          mini();
+          ready = true; // (from here on, changes of size are animated)
+        })();
+
+        // arena showcase: the active thumbnail's progress bar is the timer (see --hold in astra.css)
+        var show = document.getElementById("show"),
+          slides = show.querySelectorAll(".a-slide"),
+          thumbs = show.querySelectorAll(".a-thumb"),
+          pause = show.querySelector(".a-pause"),
+          cur = 0;
+        function go(n) {
+          cur = (n + slides.length) % slides.length;
+          slides.forEach(function (s, i) {
+            s.classList.toggle("on", i === cur);
+            if (i === cur) s.removeAttribute("aria-hidden");
+            else s.setAttribute("aria-hidden", "true");
+          });
+          thumbs.forEach(function (t, i) {
+            t.classList.toggle("on", i === cur);
+            t.setAttribute("aria-pressed", i === cur ? "true" : "false");
+          });
+        }
+        thumbs.forEach(function (t, i) {
+          t.addEventListener("click", function () {
+            go(i);
+          });
+        });
+        show.addEventListener("animationend", function (e) {
+          if (e.animationName === "a-hold") go(cur + 1);
+        });
+        pause.addEventListener("click", function () {
+          var p = show.classList.toggle("paused");
+          pause.setAttribute("aria-label", p ? "Play slideshow" : "Pause slideshow");
+        });
+        // hold the timer while the showcase is off screen
+        if ("IntersectionObserver" in window)
+          new IntersectionObserver(
+            function (es) {
+              show.classList.toggle("away", !es[es.length - 1].isIntersecting);
+            },
+            { threshold: 0.25 },
+          ).observe(show);
+
+        // small screens and slow or metered connections get only what they ask for
+        var net = navigator.connection || {},
+          thrifty = !!net.saveData || /2g/.test(net.effectiveType || ""),
+          still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+        function watch(els, at, cb) {
+          if (!("IntersectionObserver" in window)) return;
+          var o = new IntersectionObserver(
+            function (es) {
+              es.forEach(function (e) {
+                cb(e.target, e.isIntersecting && e.intersectionRatio >= at);
+              });
+            },
+            { threshold: [0, at] },
+          );
+          els.forEach(function (el) {
+            o.observe(el);
+          });
+        }
+
+        // the opening: scrolling drops you toward the black hole, one line at a time
+        (function () {
+          var fall = document.getElementById("fall"),
+            eye = fall.querySelector(".fall-eye"),
+            stars = fall.querySelector(".fall-stars"),
+            lines = fall.querySelectorAll(".fall-lines li"),
+            dist = document.getElementById("fd"),
+            clock = document.getElementById("ft"),
+            now = -1,
+            busy = false,
+            canvas = fall.querySelector(".fall-live"),
+            draw = null,
+            state = "none",
+            inView = false,
+            raf = 0,
+            last = 0,
+            pace = 16,
+            frames = 0,
+            sharp = Math.min(devicePixelRatio || 1, 2),
+            zoom = 0.8,
+            tilt = -9,
+            fade = 1;
+          if (still) return;
+          fall.classList.add("on");
+          // the live hole: drawn at the screen's own sharpness, or a little under on a slow phone
+          function size() {
+            var w = Math.round(canvas.clientWidth * sharp),
+              g = Math.round(canvas.clientHeight * sharp);
+            if (canvas.width !== w || canvas.height !== g) {
+              canvas.width = w;
+              canvas.height = g;
+            }
+          }
+          function paint(t) {
+            raf = 0;
+            if (!draw || !inView || document.hidden) return;
+            var gap = t - last;
+            last = t;
+            if (gap < 250) {
+              pace += (gap - pace) * 0.12;
+              if (++frames > 14 && pace > 24) {
+                if (sharp <= 0.6 && pace > 45) return giveUp();
+                sharp = Math.max(0.6, sharp * 0.75);
+                pace = 16;
+                frames = 0;
+              }
+            }
+            if (fade > 0) {
+              size();
+              draw((eye.offsetWidth / 2) * sharp, zoom, tilt, fade, t / 1000);
+              fall.classList.add("live");
+            }
+            canvas.style.visibility = fade > 0 ? "" : "hidden";
+            run();
+          }
+          function run() {
+            if (!raf && draw && inView) raf = requestAnimationFrame(paint);
+          }
+          // no graphics card, or far too slow for one: the still picture takes over
+          function giveUp() {
+            draw = null;
+            fall.classList.remove("live");
+            state = "off";
+          }
+          function step(t) {
+            busy = false;
+            var b = fall.getBoundingClientRect(),
+              p = Math.max(0, Math.min(1, -b.top / (b.height - innerHeight)));
+            if (now >= 0 && (b.bottom < -200 || b.top > innerHeight + 200)) return;
+            var i = Math.min(lines.length - 1, Math.floor(p * (lines.length + 0.25))),
+              r = 1.02 + 39 * Math.pow(1 - p, 2.4);
+            tilt = -9 + p * 16;
+            zoom = 0.8 * Math.exp(Math.pow(p, 1.9) * 2.75);
+            fade = p > 0.84 ? Math.max(0, 1 - (p - 0.84) / 0.09) : 1;
+            if (!draw) {
+              eye.style.transform =
+                "translate(-50%,-40%) rotate(" +
+                tilt.toFixed(2) +
+                "deg) scale(" +
+                zoom.toFixed(4) +
+                ")";
+              eye.style.opacity = fade.toFixed(3);
+            }
+            stars.style.transform = "scale(" + (1 + p * 0.7).toFixed(4) + ")";
+            dist.textContent = r.toFixed(r < 10 ? 2 : 1);
+            clock.textContent = (Math.sqrt(1 - 1 / r) * 100).toFixed(1);
+            if (i === now) return;
+            now = i;
+            for (var k = 0; k < lines.length; k++)
+              lines[k].className = k === i ? "now" : k < i ? "past" : "";
+            fall.classList.toggle("begun", i > 0);
+            fall.classList.toggle("deep", i === lines.length - 1);
+          }
+          function ask() {
+            if (busy) return;
+            busy = true;
+            requestAnimationFrame(step);
+          }
+          addEventListener("scroll", ask, { passive: true });
+          addEventListener("resize", ask);
+          step();
+          // prepared quietly once the page has loaded, and only running while it's in view
+          function make() {
+            if (state !== "none") return;
+            state = "making";
+            blackHole(
+              canvas,
+              function (go) {
+                draw = go;
+                run();
+              },
+              giveUp,
+            );
+          }
+          canvas.addEventListener("webglcontextlost", function () {
+            giveUp();
+            step();
+          });
+          document.addEventListener("visibilitychange", run);
+          addEventListener("load", function () {
+            setTimeout(make, 400);
+          });
+          watch([fall], 0, function (el, seen) {
+            inView = seen;
+            if (seen) make();
+            run();
+          });
+        })();
+
+        // weapons: turning on their own, and yours to drag. Each one is a sheet of frames, fetched
+        // when it's needed and dropped again once it's off screen.
+        (function () {
+          var spins = [].slice.call(document.querySelectorAll(".spin"));
+          spins.forEach(function (el) {
+            var N = +el.dataset.frames,
+              turn = +el.dataset.turn,
+              COLS = 6,
+              pic = null,
+              cv = null,
+              cx,
+              fw,
+              fh,
+              pos = 0,
+              shown = -1,
+              vel = 0,
+              raf = 0,
+              drag = null,
+              vid = null,
+              idle = 0,
+              held = false,
+              from = 0;
+            // the slow turn is a small looping video; taking hold swaps it for the frames
+            function play() {
+              var p = vid.play();
+              if (p && p.catch) p.catch(function () {});
+            }
+            function grab() {
+              clearTimeout(idle);
+              if (held) return;
+              held = true;
+              if (vid && vid.duration) {
+                pos = (vid.currentTime / vid.duration) * N;
+                vid.pause();
+              }
+              from = pos;
+              el.load();
+            }
+            // the frames take over once the drag has moved, so grabbing alone never jumps
+            function show() {
+              if (!cv || !held || Math.abs(pos - from) < 0.5) return;
+              draw();
+              el.classList.add("held");
+            }
+            function release(ms) {
+              clearTimeout(idle);
+              idle = setTimeout(function () {
+                if (drag || raf) return release(400);
+                held = false;
+                if (!vid || !vid.duration) return;
+                if (!el.classList.contains("held")) return play();
+                var v = vid;
+                function back() {
+                  v.removeEventListener("seeked", back);
+                  if (held || v !== vid) return;
+                  el.classList.remove("held");
+                  play();
+                }
+                v.addEventListener("seeked", back);
+                v.currentTime = ((((Math.round(pos) % N) + N) % N) / N) * v.duration + 0.02;
+              }, ms);
+            }
+            el.turn = function () {
+              if (still || thrifty) return;
+              if (!vid) {
+                vid = document.createElement("video");
+                vid.muted = vid.loop = vid.playsInline = true;
+                vid.setAttribute("muted", "");
+                vid.setAttribute("playsinline", "");
+                vid.setAttribute("aria-hidden", "true");
+                vid.disableRemotePlayback = true;
+                vid.addEventListener("playing", function () {
+                  el.classList.add("auto");
+                });
+                vid.src = el.dataset.loop;
+                el.insertBefore(vid, el.firstChild);
+              }
+              if (!held) play();
+            };
+            el.rest = function () {
+              if (vid) vid.pause();
+            };
+            function draw() {
+              var f = ((Math.round(pos) % N) + N) % N;
+              if (!cv || f === shown) return;
+              shown = f;
+              cx.clearRect(0, 0, fw, fh);
+              cx.drawImage(pic, (f % COLS) * fw, Math.floor(f / COLS) * fh, fw, fh, 0, 0, fw, fh);
+              el.setAttribute("aria-valuenow", Math.round((f / N) * turn));
+            }
+            function glide() {
+              pos += vel;
+              vel *= 0.94;
+              show();
+              raf = Math.abs(vel) > 0.02 ? requestAnimationFrame(glide) : 0;
+            }
+            function stop() {
+              cancelAnimationFrame(raf);
+              raf = 0;
+            }
+            el.load = function () {
+              if (pic) return;
+              var me = (pic = {});
+              function ready(im) {
+                if (pic !== me) {
+                  if (im.close) im.close();
+                  return;
+                }
+                pic = im;
+                fw = im.width / COLS;
+                fh = im.height / Math.ceil(N / COLS);
+                cv = document.createElement("canvas");
+                cv.width = fw;
+                cv.height = fh;
+                cx = cv.getContext("2d");
+                shown = -1;
+                draw();
+                el.insertBefore(cv, el.lastElementChild);
+                show();
+              }
+              function plain() {
+                var im = new Image();
+                im.onload = function () {
+                  ready(im);
+                };
+                im.onerror = function () {
+                  if (pic === me) pic = null;
+                };
+                im.src = el.dataset.sheet;
+              }
+              // decode off the main thread where the browser can, so nothing stutters
+              if (window.createImageBitmap && window.fetch && location.protocol !== "file:")
+                fetch(el.dataset.sheet)
+                  .then(function (r) {
+                    if (!r.ok) throw 0;
+                    return r.blob();
+                  })
+                  .then(createImageBitmap)
+                  .then(ready)
+                  .catch(plain);
+              else plain();
+            };
+            el.drop = function () {
+              stop();
+              clearTimeout(idle);
+              if (vid) {
+                vid.removeAttribute("src");
+                vid.load();
+                el.removeChild(vid);
+                vid = null;
+              }
+              held = false;
+              el.classList.remove("held", "auto");
+              if (cv) {
+                el.removeChild(cv);
+                cv.width = cv.height = 1;
+              }
+              if (pic && pic.close) pic.close();
+              cv = pic = null;
+              pos = 0;
+            };
+            el.addEventListener("pointerenter", function (e) {
+              if (e.pointerType === "mouse") el.load();
+            });
+            el.addEventListener("focus", el.load);
+            el.addEventListener("pointerdown", function (e) {
+              if (e.button) return;
+              grab();
+              stop();
+              vel = 0;
+              drag = { x: e.clientX, pos: pos, w: el.clientWidth, t: e.timeStamp };
+              el.classList.add("used");
+              if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+            });
+            el.addEventListener("pointermove", function (e) {
+              if (!drag) return;
+              var was = pos,
+                dt = Math.max(1, e.timeStamp - drag.t);
+              pos = drag.pos + ((e.clientX - drag.x) / drag.w) * N;
+              vel = vel * 0.4 + (((pos - was) * 16.7) / dt) * 0.6;
+              drag.t = e.timeStamp;
+              show();
+            });
+            function end(e) {
+              if (!drag) return;
+              if (e.timeStamp - drag.t > 80) vel = 0;
+              drag = null;
+              vel = Math.max(-1.1, Math.min(1.1, vel));
+              if (!still && cv) raf = requestAnimationFrame(glide);
+              release(1200);
+            }
+            el.addEventListener("pointerup", end);
+            el.addEventListener("pointercancel", end);
+            el.addEventListener("dragstart", function (e) {
+              e.preventDefault();
+            });
+            el.addEventListener("keydown", function (e) {
+              var d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+              if (!d) return;
+              e.preventDefault();
+              grab();
+              stop();
+              el.classList.add("used");
+              pos = Math.round(pos) + d;
+              show();
+              release(2500);
+            });
+          });
+          watch(spins, 0.3, function (el, seen) {
+            if (seen) el.turn();
+            else {
+              var b = el.getBoundingClientRect();
+              el.rest();
+              if (b.bottom < -innerHeight || b.top > innerHeight * 2) el.drop();
+            }
+          });
+        })();
+
+        // enemies: a short loop plays over the still picture while the card is on screen
+        if (!still && !thrifty)
+          watch([].slice.call(document.querySelectorAll(".clip")), 0.35, function (el, seen) {
+            var v = el.querySelector("video");
+            if (seen) {
+              if (!v) {
+                v = document.createElement("video");
+                v.muted = v.loop = v.playsInline = true;
+                v.setAttribute("muted", "");
+                v.setAttribute("playsinline", "");
+                v.setAttribute("aria-hidden", "true");
+                v.disableRemotePlayback = true;
+                v.addEventListener("playing", function () {
+                  el.classList.add("live");
+                });
+                v.src = el.dataset.clip;
+                el.appendChild(v);
+              }
+              var p = v.play();
+              if (p && p.catch) p.catch(function () {});
+            } else if (v) {
+              var b = el.getBoundingClientRect();
+              v.pause();
+              if (b.bottom < -innerHeight || b.top > innerHeight * 2) {
+                el.classList.remove("live");
+                v.removeAttribute("src");
+                v.load();
+                el.removeChild(v);
+              }
+            }
+          });
+
+        // reveal sections as they scroll in
+        var els = document.querySelectorAll(".rv");
+        if ("IntersectionObserver" in window) {
+          var io = new IntersectionObserver(
+            function (es) {
+              es.forEach(function (e) {
+                if (e.isIntersecting) {
+                  e.target.classList.add("in");
+                  io.unobserve(e.target);
+                }
+              });
+            },
+            { rootMargin: "0px 0px -8% 0px" },
+          );
+          els.forEach(function (el) {
+            io.observe(el);
+          });
+        } else
+          els.forEach(function (el) {
+            el.classList.add("in");
+          });
+
+        // light starfield drifting toward the black hole (cheap: one path per frame)
+        var c = document.getElementById("stars"),
+          x = c.getContext("2d"),
+          reduce = matchMedia("(prefers-reduced-motion:reduce)").matches,
+          dpr = Math.min(devicePixelRatio || 1, 1.5),
+          W,
+          H,
+          st = [],
+          N = innerWidth < 700 ? 90 : 170;
+        function size() {
+          W = innerWidth;
+          H = innerHeight;
+          c.width = W * dpr;
+          c.height = H * dpr;
+          x.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        size();
+        addEventListener("resize", size);
+        for (var i = 0; i < N; i++)
+          st.push({ x: Math.random(), y: Math.random(), z: 0.3 + Math.random() * 1.1 });
+        var last = performance.now();
+        function frame(now) {
+          var dt = Math.min(3, (now - last) / 16.7);
+          last = now;
+          x.clearRect(0, 0, W, H);
+          var p = new Path2D(),
+            cx = 0.78,
+            cy = 0.05 - (scrollY / H) * 0.02;
+          for (var i = 0; i < st.length; i++) {
+            var s = st[i],
+              dx = cx - s.x,
+              dy = cy - s.y,
+              d = Math.hypot(dx, dy) + 0.02;
+            if (!reduce) {
+              s.x += (dx / d) * 0.00012 * s.z * dt;
+              s.y += (dy / d) * 0.00012 * s.z * dt;
+            }
+            if (d < 0.04) {
+              s.x = Math.random();
+              s.y = 0.4 + Math.random() * 0.6;
+            }
+            var sz = s.z * 1.2;
+            p.rect(s.x * W, (((s.y * H - scrollY * 0.05 * s.z) % H) + H) % H, sz, sz);
+          }
+          x.fillStyle = "rgba(223,230,255,.75)";
+          x.fill(p);
+          if (!reduce) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
+</html>
